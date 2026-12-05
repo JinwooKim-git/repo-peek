@@ -25,6 +25,8 @@ NOTES = {
         "well-known official installer URL (still check what it installs)",
     "Docker 컨테이너(격리된 가상 환경)를 만들 때 그 안에서만 실행돼요":
         "runs only inside a Docker container while it is built",
+    "모두 정보를 읽기만 하는 흔한 명령이에요 (git status, date 등)":
+        "all are common read-only commands (git status, date, etc.)",
     "보내는 주소가 변수라서 어디로 가는지 이 줄만으로는 알 수 없어요":
         "the destination is a variable, so this line alone does not show where it goes",
 }
@@ -161,6 +163,12 @@ RULES = {
         "what": "The {kind} '{name}' contains auto-run hooks.",
         "why": "Hooks run by themselves while this {kind} is in use, sometimes without a folder trust check.",
         "check": "Read the hooks part at the top of the file (between the --- lines).",
+    },
+    "skill-shell": {
+        "what": "The {kind} '{name}' has {count} command(s) that run the moment it loads: {command}",
+        "why": "The !`command` syntax runs on your computer before Claude even reads the content. "
+               "If allowed-tools pre-approves it, you are not asked.",
+        "check": "Read the commands yourself. To turn this off entirely, set \"disableSkillShellExecution\": true in settings.",
     },
     "skill-allowed-tools": {
         "what": "The {kind} '{name}' pre-approves tools to use without asking: {value}",

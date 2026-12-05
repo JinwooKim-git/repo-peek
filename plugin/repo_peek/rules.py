@@ -295,6 +295,12 @@ SETTING_TEXT = {
         "why": "이 {kind}이 쓰이는 동안 훅이 저절로 실행돼요. 폴더 신뢰 확인 없이 쓰이는 경우도 있어요.",
         "check": "파일 맨 위(--- 사이)의 hooks 부분을 읽어 보세요.",
     },
+    "skill-shell": {
+        "severity": CAUTION,
+        "what": "'{name}' {kind}을 불러오는 순간 바로 실행되는 명령이 {count}개 있어요: {command}",
+        "why": "!`명령` 형식은 Claude가 내용을 읽기도 전에 내 컴퓨터에서 실행돼요. allowed-tools로 미리 허락돼 있으면 묻지 않아요.",
+        "check": "명령을 직접 읽어 보세요. 이런 실행을 아예 끄려면 설정에 \"disableSkillShellExecution\": true 를 넣으세요.",
+    },
     "skill-allowed-tools": {
         "severity": CAUTION,
         "what": "'{name}' {kind}이 묻지 않고 쓸 도구를 미리 허락받아요: {value}",

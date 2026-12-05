@@ -348,6 +348,50 @@ def check_frontmatter(rel, text, out):
             out.append(_from_setting("skill-allowed-tools", rel, _line_of(text, "allowed-tools"), autorun=True,
                                      when="skill", name=title, kind=kind, value=_short(value, 80)))
 
+    # !`명령` 과 ```! 블록: 스킬·명령을 불러오는 순간, Claude가 내용을 보기도 전에 실행돼요 (dynamic context injection)
+    cmds = _inline_shell_commands(text, text[:m.end()].count("\n") if m else 0) if ("!`" in text or "```!" in text) else []
+    if cmds:
+        first_line, first_cmd = cmds[0]
+        read_only = all(_is_read_only(c) for _, c in cmds)
+        severity = rules.CAUTION if ("allowed-tools" in meta and not read_only) else rules.INFO
+        out.append(_from_setting("skill-shell", rel, first_line, autorun=True, when="skill", severity=severity,
+                                 name=title, kind=kind, count=len(cmds), command=_short(first_cmd, 80)))
+        if read_only:
+            out[-1]["note"] = "모두 정보를 읽기만 하는 흔한 명령이에요 (git status, date 등)"
+            out[-1]["lowered"] = 1 if "allowed-tools" in meta else 0
+
+
+INLINE_SHELL = re.compile(r"(?:^|(?<=\s))!`([^`\n]+)`")
+# 정보를 읽기만 하는 흔한 명령. 명령을 잇거나(; && |) 다른 명령을 끼워 넣는($ ` >) 글자가 있으면 해당 안 돼요.
+READ_ONLY_CMD = re.compile(
+    r"^(git\s+(status|diff|log|branch|rev-parse|show|remote)|date|pwd|ls|whoami|uname|find"
+    r"|(node|npm|python3?|uv|go|cargo|rustc)\s+--version)\b[^;&|`$<>]*$")
+
+
+def _is_read_only(cmd):
+    return bool(READ_ONLY_CMD.match(cmd.strip())) and not re.search(r"\s-(exec|execdir|delete|ok|fprint)\b", cmd)
+
+
+def _inline_shell_commands(text, start_line):
+    """스킬 본문에서 !`명령` 과 ```! 블록 안의 명령을 (줄 번호, 명령) 목록으로 꺼내요."""
+    cmds, in_block, block_line, block = [], False, 0, []
+    for i, line in enumerate(text.split("\n")[start_line:], start=start_line + 1):
+        s = line.strip()
+        if in_block:
+            if s.startswith("```"):
+                if block:
+                    cmds.append((block_line, "; ".join(block)))
+                in_block = False
+            elif s:
+                block.append(s)
+            continue
+        if s.startswith("```!"):
+            in_block, block_line, block = True, i, []
+            continue
+        for mm in INLINE_SHELL.finditer(line):
+            cmds.append((i, mm.group(1).strip()))
+    return cmds
+
 
 # ---------- 파일 내용 규칙 ----------
 

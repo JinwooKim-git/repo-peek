@@ -81,7 +81,7 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 - `.claude/settings.json`: 훅, `statusLine`·`apiKeyHelper` 같은 자동 실행 명령, `env`(대화를 다른 서버로 돌리는 값, `NODE_OPTIONS` 같은 값), 권한 설정(묻기 끄기, 모든 명령 허용), MCP 자동 승인, 플러그인 마켓 추천
 - `.mcp.json`: MCP 서버가 켜는 프로그램, `npx`/`uvx`로 처음 보는 패키지를 받아 실행하는지, 외부 주소
 - 플러그인: `hooks/hooks.json`, `plugin.json` 안의 훅·MCP·LSP·모니터(백그라운드 명령), `bin/` 실행 파일
-- 스킬·에이전트: 파일 맨 위 설정의 `hooks`, `allowed-tools`(묻지 않고 쓸 도구)
+- 스킬·에이전트·명령: 파일 맨 위 설정의 `hooks`, `allowed-tools`(묻지 않고 쓸 도구), 본문의 `` !`명령` ``과 ` ```! ` 블록(불러오는 순간 Claude가 읽기도 전에 실행돼요. `git status`처럼 읽기만 하는 명령은 '참고'로 낮춰요)
 
 **2. 파일 내용의 위험 신호**
 
@@ -139,12 +139,12 @@ python3 tools/corpus_check.py <검사할 폴더들>   # 실제 저장소로 잘�
 
 ## English summary
 
-repo-peek shows, **before you open a cloned repo in Claude Code**, what will run automatically (hooks, `env`, helper commands, `.mcp.json` servers, plugin hooks/monitors, skill frontmatter hooks) and flags risky patterns (download-and-execute, file upload, secret file access, secrets sent to unknown hosts, encoded payloads, reverse shells, destructive deletes, prompt-injection phrases, invisible Unicode). Output is in plain Korean by default; use `--lang en` (or `REPO_PEEK_LANG=en`) for English.
+repo-peek shows, **before you open a cloned repo in Claude Code**, what will run automatically (hooks, `env`, helper commands, `.mcp.json` servers, plugin hooks/monitors, skill frontmatter hooks, and skill/command `` !`shell` `` injections that run before Claude reads the file) and flags risky patterns (download-and-execute, file upload, secret file access, secrets sent to unknown hosts, encoded payloads, reverse shells, destructive deletes, prompt-injection phrases, invisible Unicode). Output is in plain Korean by default; use `--lang en` (or `REPO_PEEK_LANG=en`) for English.
 
 - Install: `/plugin marketplace add JinwooKim-git/repo-peek` then `/plugin install repo-peek@repo-peek`.
 - Read-only, offline, no API key, Python standard library only.
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
 - CLI: `python3 plugin/peek.py <folder> --lang en [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
 - Plugin hooks also speak English when `REPO_PEEK_LANG=en` is set in your shell environment.
-- Tests: `python3 -m unittest` (49 tests, Python 3.8+).
+- Tests: `python3 -m unittest` (54 tests, Python 3.8+).
 - Not a guarantee of safety. Static checks can be evaded.
