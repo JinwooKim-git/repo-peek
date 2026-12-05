@@ -20,7 +20,11 @@ LANG = "en" if os.environ.get("REPO_PEEK_LANG", "").lower().startswith("en") els
 
 def read_input():
     try:
-        return json.load(sys.stdin)
+        # Claude Code는 UTF-8로 보내요. Windows 기본 인코딩(cp949 등)으로 읽으면 한글 경로가 깨져서 바이트로 읽어요.
+        raw = sys.stdin.buffer.read() if hasattr(sys.stdin, "buffer") else sys.stdin.read()
+        if isinstance(raw, bytes):
+            raw = raw.decode("utf-8", errors="replace")
+        return json.loads(raw)
     except Exception:
         return {}
 
@@ -50,4 +54,5 @@ def emit(event, user_message=None, claude_context=None):
     if claude_context:
         out["hookSpecificOutput"] = {"hookEventName": event, "additionalContext": claude_context}
     if out:
-        sys.stdout.write(json.dumps(out, ensure_ascii=False))
+        # ensure_ascii=True: 한글을 \uXXXX로 적어서, 어떤 인코딩의 터미널(Windows 포함)에서도 깨지지 않아요
+        sys.stdout.write(json.dumps(out, ensure_ascii=True))

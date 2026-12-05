@@ -8,6 +8,8 @@
 - 판정 낮추기: 설명 문서, 시험 폴더, 주석, 코드 속 글자, 따옴표 예시, 이름만 나온 비밀 파일
 - `--quick`, `--version` 옵션, 키워드 미리 거르기로 큰 저장소 검사 속도 약 2.5배 향상
 - 열어 봐도 되는 연습 샘플 `samples/try-me` (세션 시작 알림 직접 확인용)
+- Windows 대비: 훅이 Claude Code 입력을 UTF-8로 읽고, 출력은 \uXXXX로 적어 어떤 콘솔 인코딩에서도 깨지지 않게. 보고서 경로는 Windows에서도 `/`로 표시
+- GitHub Actions 시험 설정(`.github/workflows/test.yml`): 우분투(파이썬 3.8·3.13), macOS, Windows에서 시험 실행 (GitHub에 올린 뒤부터 동작)
 - 새 검사 `skill-shell`: 스킬·명령 본문의 `` !`명령` ``과 ` ```! ` 블록(불러오는 순간 실행). allowed-tools로 미리 허락됐으면 주의, 읽기만 하는 흔한 명령뿐이면 참고
 - 영어 보고서 `--lang en` (또는 환경 변수 `REPO_PEEK_LANG=en`): 보고서, JSON, 플러그인 알림 모두. 한국어 기본 출력은 글자 하나도 바뀌지 않은 것을 확인
 - 시험 실행을 `python3 -m unittest` 한 줄로

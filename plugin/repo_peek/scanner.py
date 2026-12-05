@@ -539,7 +539,8 @@ def scan(root, quick=False):
     """폴더를 검사해서 찾은 것들의 목록을 돌려줘요. quick=True면 설정·스킬·훅 관련 파일만 봐요(빠름)."""
     root = os.path.abspath(root)
     all_files = list(iter_files(root))
-    rels = [os.path.relpath(f, root) for f in all_files]
+    # 보고서에는 Windows에서도 'a/b/c' 처럼 / 로 적어요
+    rels = [os.path.relpath(f, root).replace(os.sep, "/") for f in all_files]
 
     # 플러그인 폴더 찾기: .claude-plugin/plugin.json 이 있거나, hooks/hooks.json 이 있는 곳
     plugin_roots = set()
