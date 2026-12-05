@@ -62,15 +62,18 @@ def _is_emoji_joiner(text, idx):
 # ---------- 작은 도우미 ----------
 
 def _finding(rule_id, severity, path, line, what, why, check, autorun=False, when=None, snippet="", note="",
-             lowered=0):
+             lowered=0, params=None):
     return {"rule": rule_id, "severity": severity, "file": path, "line": line, "what": what, "why": why,
-            "check": check, "autorun": autorun, "when": when, "snippet": snippet, "note": note, "lowered": lowered}
+            "check": check, "autorun": autorun, "when": when, "snippet": snippet, "note": note, "lowered": lowered,
+            "params": params or {}}
 
 
 def _from_setting(rule_id, path, line, autorun=False, when=None, severity=None, **values):
     t = rules.SETTING_TEXT[rule_id]
+    # params: 다른 언어로 보고서를 만들 때 같은 값을 다시 끼워 넣으려고 남겨 둬요
     return _finding(rule_id, severity or t["severity"], path, line, t["what"].format(**values),
-                    t["why"].format(**values), t["check"], autorun=autorun, when=when)
+                    t["why"].format(**values), t["check"], autorun=autorun, when=when,
+                    params={k: str(v) for k, v in values.items()})
 
 
 def _short(text, limit=100):

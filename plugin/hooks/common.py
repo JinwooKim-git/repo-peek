@@ -14,6 +14,9 @@ sys.path.insert(0, PLUGIN_ROOT)
 
 from repo_peek import report, rules, scanner  # noqa: E402,F401
 
+# 보고서·알림 언어. 영어로 받고 싶으면 환경 변수 REPO_PEEK_LANG=en
+LANG = "en" if os.environ.get("REPO_PEEK_LANG", "").lower().startswith("en") else "ko"
+
 
 def read_input():
     try:
@@ -36,7 +39,7 @@ def save_report(result, label):
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     path = os.path.join(folder, f"{stamp}-{safe}.md")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(report.render(result) + "\n")
+        f.write(report.render(result, lang=LANG) + "\n")
     return path
 
 

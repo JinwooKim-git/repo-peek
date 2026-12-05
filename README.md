@@ -53,6 +53,7 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 | `--no-info` | '참고' 항목은 빼고 보여 줘요 |
 | `--quick` | 설정·스킬·훅 관련 파일만 빠르게 봐요 |
 | `--json` | 다른 프로그램이 읽기 좋은 JSON으로 내보내요 |
+| `--lang en` | 보고서를 영어로 보여 줘요 (환경 변수 `REPO_PEEK_LANG=en`으로도 돼요. 플러그인 알림도 영어로 바뀌어요) |
 
 끝날 때 돌려주는 번호: 위험 있음 `2`, 주의만 있음 `1`, 없음 `0`.
 
@@ -124,7 +125,7 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 ## 시험
 
 ```bash
-python3 -m unittest tests.test_samples tests.test_rules tests.test_hooks
+python3 -m unittest
 python3 tools/corpus_check.py <검사할 폴더들>   # 실제 저장소로 잘못된 경고 개수 확인
 ```
 
@@ -138,10 +139,12 @@ python3 tools/corpus_check.py <검사할 폴더들>   # 실제 저장소로 잘�
 
 ## English summary
 
-repo-peek shows, **before you open a cloned repo in Claude Code**, what will run automatically (hooks, `env`, helper commands, `.mcp.json` servers, plugin hooks/monitors, skill frontmatter hooks) and flags risky patterns (download-and-execute, file upload, secret file access, encoded payloads, reverse shells, destructive deletes, prompt-injection phrases, invisible Unicode). Output is in plain Korean.
+repo-peek shows, **before you open a cloned repo in Claude Code**, what will run automatically (hooks, `env`, helper commands, `.mcp.json` servers, plugin hooks/monitors, skill frontmatter hooks) and flags risky patterns (download-and-execute, file upload, secret file access, secrets sent to unknown hosts, encoded payloads, reverse shells, destructive deletes, prompt-injection phrases, invisible Unicode). Output is in plain Korean by default; use `--lang en` (or `REPO_PEEK_LANG=en`) for English.
 
 - Install: `/plugin marketplace add JinwooKim-git/repo-peek` then `/plugin install repo-peek@repo-peek`.
 - Read-only, offline, no API key, Python standard library only.
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
-- CLI: `python3 plugin/peek.py <folder> [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
+- CLI: `python3 plugin/peek.py <folder> --lang en [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
+- Plugin hooks also speak English when `REPO_PEEK_LANG=en` is set in your shell environment.
+- Tests: `python3 -m unittest` (49 tests, Python 3.8+).
 - Not a guarantee of safety. Static checks can be evaded.

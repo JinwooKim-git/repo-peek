@@ -116,11 +116,23 @@ def main():
             continue
         label = os.path.basename(target)
         path = common.save_report(result, label)
+        lang = common.LANG
+        top = "\n".join(common.report.top_items(result, lang=lang))
+        if lang == "en":
+            user_lines.append(common.report.summary_line(result, label, lang) + f"  (report: {path})")
+            claude_lines.append(
+                f"repo-peek just scanned the cloned folder {target}. "
+                f"{c['위험']} danger, {c['주의']} caution, {len(autorun)} auto-run items.\n{top}\n"
+                f"Full report: {path}\n"
+                "Before moving on, tell the user about this result first, in plain language. "
+                "Until the user has checked it, do not run that folder's install scripts or suggest opening it in Claude Code."
+            )
+            continue
         user_lines.append(common.report.summary_line(result, label) + f"  (보고서: {path})")
         claude_lines.append(
             f"repo-peek가 방금 받은 폴더 {target} 를 검사했어요. "
             f"위험 {c['위험']}개, 주의 {c['주의']}개, 자동 실행 항목 {len(autorun)}개.\n"
-            + "\n".join(common.report.top_items(result))
+            + top
             + f"\n전체 보고서: {path}\n"
             "다음 작업으로 넘어가기 전에 이 결과를 사용자에게 쉬운 한국어로 먼저 알려 주세요. "
             "사용자가 확인하기 전에는 그 폴더의 설치 스크립트를 실행하거나, 그 폴더에서 Claude Code를 열자고 권하지 마세요."

@@ -43,13 +43,21 @@ def main():
     label = os.path.basename(cwd) or cwd
     path = common.save_report(result, label)
     c = common.report.counts(result["findings"])
-    user = (f"[repo-peek] 이 폴더에 자동 실행 설정이 있어요: 위험 {c['위험']} · 주의 {c['주의']}. "
-            f"이미 실행됐을 수 있으니 보고서를 확인하세요: {path}")
-    claude = ("repo-peek가 이 폴더의 자동 실행 설정을 검사했어요 (파일을 읽기만 했어요).\n"
-              + "\n".join(common.report.top_items(result))
-              + f"\n전체 보고서: {path}\n"
-              "사용자의 첫 요청에 답할 때, 이 내용을 쉬운 한국어로 짧게 먼저 알려 주세요. "
-              "이 설정은 세션 시작과 동시에 이미 실행됐을 수 있다는 점도 알려 주세요.")
+    top = "\n".join(common.report.top_items(result, lang=common.LANG))
+    if common.LANG == "en":
+        user = (f"[repo-peek] This folder has auto-run settings: {c['위험']} danger · {c['주의']} caution. "
+                f"They may already have run, so check the report: {path}")
+        claude = ("repo-peek scanned this folder's auto-run settings (read-only).\n" + top
+                  + f"\nFull report: {path}\n"
+                  "When you answer the user's first request, briefly tell them about this first, in plain language. "
+                  "Mention that these settings may already have run when the session started.")
+    else:
+        user = (f"[repo-peek] 이 폴더에 자동 실행 설정이 있어요: 위험 {c['위험']} · 주의 {c['주의']}. "
+                f"이미 실행됐을 수 있으니 보고서를 확인하세요: {path}")
+        claude = ("repo-peek가 이 폴더의 자동 실행 설정을 검사했어요 (파일을 읽기만 했어요).\n" + top
+                  + f"\n전체 보고서: {path}\n"
+                  "사용자의 첫 요청에 답할 때, 이 내용을 쉬운 한국어로 짧게 먼저 알려 주세요. "
+                  "이 설정은 세션 시작과 동시에 이미 실행됐을 수 있다는 점도 알려 주세요.")
     common.emit("SessionStart", user, claude)
     return 0
 
