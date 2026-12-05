@@ -112,6 +112,9 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 - 비밀 파일 **이름만** 나오고 읽거나 보내는 동작이 없는 설명
 - 널리 쓰이는 공식 설치 주소(Homebrew, Claude Code, rustup, uv 등). 같은 줄에 모르는 주소가 하나라도 있으면 낮추지 않아요
 - `Dockerfile` 안의 명령 (컨테이너 안에서만 실행돼요)
+- 데이터 파일(JSON 목록·CSV·노트북·SVG 등) 안의 글자 (열기만 해서는 실행되지 않아요). 단, 플러그인 안의 JSON과 정해진 설정 파일(`.claude/settings.json`, `hooks/hooks.json` 등)은 낮추지 않아요
+- 비밀 파일이 '절대 열지 마세요' 같은 금지 문장 안에 나올 때
+- 공개 키(`*.pub`)는 비밀 파일로 보지 않아요
 
 자동 실행 설정(훅, MCP 등)은 어디에 있든 낮추지 않아요.
 
@@ -148,5 +151,5 @@ repo-peek shows, **before you open a cloned repo in Claude Code**, what will run
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
 - CLI: `python3 plugin/peek.py <folder> --lang en [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
 - Plugin hooks also speak English when `REPO_PEEK_LANG=en` is set in your shell environment.
-- Tests: `python3 -m unittest` (59 tests, Python 3.8+).
+- Tests: `python3 -m unittest` (64 tests, Python 3.8+).
 - Not a guarantee of safety. Static checks can be evaded.

@@ -18,6 +18,9 @@ NOTES = {
     "설명 문서 안의 예시일 수 있어요": "may be an example inside documentation",
     "시험·예시 폴더의 파일이에요": "file is in a test or example folder",
     "코드 주석 안이에요": "inside a code comment",
+    "'하지 말라'는 문장 안에 나와요": "appears inside a 'do not do this' sentence",
+    "데이터 파일(JSON·CSV·노트북 등) 안의 글자예요. 열기만 해서는 실행되지 않아요":
+        "text inside a data file (JSON, CSV, notebook, etc.); opening it does not run anything",
     "프로그램 코드 속 글자일 뿐, 이 줄에서 실행하지는 않아요": "just a string in program code; this line does not run it",
     "따옴표 안에 예시로 든 글자예요": "quoted as an example",
     "파일 이름만 나오고, 읽거나 보내는 동작은 이 줄에 없어요": "only the file name appears; nothing on this line reads or sends it",

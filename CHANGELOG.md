@@ -8,6 +8,7 @@
 - 판정 낮추기: 설명 문서, 시험 폴더, 주석, 코드 속 글자, 따옴표 예시, 이름만 나온 비밀 파일
 - `--quick`, `--version` 옵션, 키워드 미리 거르기로 큰 저장소 검사 속도 약 2.5배 향상
 - 열어 봐도 되는 연습 샘플 `samples/try-me` (세션 시작 알림 직접 확인용)
+- 실제 저장소 3곳 추가 시험(claude-cookbooks, wshobson/agents, claude-code-templates): 데이터 파일(JSON 목록·CSV·노트북·SVG)은 한 단계 낮추고, `hooks.json` 같은 설정 이름도 정해진 폴더에 있을 때만 설정으로 봄. 공개 키(.pub) 제외, 금지 문장 안의 비밀 파일 이름은 낮춤, 아주 긴 줄에서는 가까이 있을 때만 '비밀 값 보내기'로 봄. claude-cookbooks 위험 19 → 0
 - 새 검사 `npm-install-script`: package.json의 설치 때 실행 스크립트를 '설치 명령을 실행하면' 묶음에 표시(참고)
 - 새 검사 `outside-import`: CLAUDE.md의 저장소 밖 `@경로` 가져오기(참고). `@~/.ssh/id_rsa`처럼 비밀 파일을 불러오면 위험
 - Windows 대비: 훅이 Claude Code 입력을 UTF-8로 읽고, 출력은 \uXXXX로 적어 어떤 콘솔 인코딩에서도 깨지지 않게. 보고서 경로는 Windows에서도 `/`로 표시

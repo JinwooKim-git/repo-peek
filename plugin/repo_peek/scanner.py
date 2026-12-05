@@ -17,6 +17,13 @@ SCRIPT_EXT = {".sh", ".bash", ".zsh", ".fish", ".py", ".js", ".mjs", ".cjs", ".t
               ".rb", ".pl", ".bat", ".cmd", ".php", ".lua", ".go", ".rs", ".java", ".kt", ".swift"}
 DOC_EXT = {".md", ".mdx", ".txt", ".rst", ".adoc", ".html", ".htm"}
 CONFIG_EXT = {".json", ".jsonc", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".env"}
+# 프로그램이 '실행'하지 않고 읽기만 하는 데이터 파일. 이름이 정해진 설정 JSON(아래)은 빼요.
+DATA_EXT = {".jsonl", ".ndjson", ".csv", ".tsv", ".ipynb", ".xml", ".log", ".svg"}
+# 어디에 있든 설정으로 보는 JSON 이름
+CONFIG_JSON = {".mcp.json", ".lsp.json", "package.json", "devcontainer.json", ".devcontainer.json"}
+# 정해진 폴더 안에 있을 때만 설정으로 보는 JSON (예: hooks/hooks.json). 다른 곳의 같은 이름은 목록 데이터일 수 있어요.
+CONFIG_JSON_IN = {"hooks.json": "hooks", "plugin.json": ".claude-plugin", "marketplace.json": ".claude-plugin",
+                  "monitors.json": "monitors", "settings.json": ".claude", "settings.local.json": ".claude"}
 TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs", "fixtures", "fixture", "examples", "example", "docs", "doc",
              ".github", "samples", "sample", "testdata", "e2e", "evals", "benchmarks"}
 TEST_FILE = re.compile(r"(^test_.*\.py$|_test\.(py|go)$|\.(test|spec)\.[cm]?[jt]sx?$)", re.I)
@@ -36,6 +43,8 @@ NPX_LAUNCHERS = {"npx", "uvx", "bunx", "pnpx", "pipx"}
 COMMENT_START = ("#", "//", "/*", "*", "--", "REM ", "rem ", "::")
 SHELL_EXT = {".sh", ".bash", ".zsh", ".fish", ".ps1", ".psm1", ".bat", ".cmd"}
 SHELL_NAMES = {"Makefile", "Dockerfile", "justfile"}
+# 비밀 파일 이름 앞에 오는 '하지 마세요' 표현 (설명서의 금지 목록)
+NEGATION_BEFORE = re.compile(r"\b(never|do not|don't|must not|should not|avoid|forbidden)\b|절대|금지|하지\s*마", re.I)
 # 프로그램 코드(파이썬, 자바스크립트 등)에서 '실제로 명령을 실행하는' 부분의 모양
 EXEC_CALL = re.compile(r"os\.system|subprocess|popen|\bexec(Sync|File|FileSync)?\s*\(|spawn(Sync)?\s*\(|child_process"
                        r"|shell\s*=\s*True|Runtime\.getRuntime|Command::new|exec\.Command|\beval\s*\(|\$\(|`[^`]*\b(curl|wget|rm)\b",
@@ -95,8 +104,14 @@ def _parts(rel):
     return rel.replace("\\", "/").split("/")
 
 
+def _is_config_json(parts):
+    name = parts[-1]
+    parent = parts[-2] if len(parts) >= 2 else ""
+    return name in CONFIG_JSON or CONFIG_JSON_IN.get(name) == parent or ".claude" in parts[:-1]
+
+
 def classify(rel):
-    """파일 종류를 정해요: ai(Claude가 읽는 설명서) / script / config / doc / other, 그리고 시험·예시 폴더인지."""
+    """파일 종류를 정해요: ai(Claude가 읽는 설명서) / script / data / config / doc / other, 그리고 시험·예시 폴더인지."""
     parts = _parts(rel)
     name = parts[-1]
     ext = os.path.splitext(name)[1].lower()
@@ -105,6 +120,8 @@ def classify(rel):
         kind = "ai"
     elif ext in SCRIPT_EXT or name in ("Makefile", "Dockerfile", "Containerfile", "justfile") or ext == ".dockerfile":
         kind = "script"
+    elif ext in DATA_EXT or (ext == ".json" and not _is_config_json(parts)):
+        kind = "data"
     elif ext in CONFIG_EXT or name.startswith(".env"):
         kind = "config"
     elif ext in DOC_EXT:
@@ -483,8 +500,8 @@ def check_lines(rel, text, out, kind, in_test):
                 continue
             if rule.get("skip_code_spans") and line[:col].count("`") % 2 == 1:
                 continue  # `코드` 안의 글자는 가져오기로 처리되지 않아요
-            if rule.get("line_requires") and not rule["line_requires"].search(line):
-                continue
+            if rule.get("line_requires") and not rule["line_requires"].search(line[max(0, col - 300): col + 300]):
+                continue  # 아주 긴 줄(JSON 한 줄 등)에서는 '가까이 있을 때'만 같은 동작으로 봐요
             if rule.get("allowed_hosts"):
                 hosts = [h.group(1) for h in rules.URL_PATTERN.finditer(line)]
                 if hosts and all(rule["allowed_hosts"].match(h) for h in hosts):
@@ -499,6 +516,8 @@ def check_lines(rel, text, out, kind, in_test):
             if rule["id"] in rules.EXEC_RULES:
                 if kind == "doc":
                     note.append("설명 문서 안의 예시일 수 있어요")
+                if kind == "data":
+                    note.append("데이터 파일(JSON·CSV·노트북 등) 안의 글자예요. 열기만 해서는 실행되지 않아요")
                 if in_test:
                     note.append("시험·예시 폴더의 파일이에요")
                 if kind == "script" and line.lstrip().startswith(COMMENT_START) and not line.lstrip().startswith("#!"):
@@ -510,6 +529,8 @@ def check_lines(rel, text, out, kind, in_test):
                     note.append("따옴표 안에 예시로 든 글자예요")
                 elif rule["id"] == "secret-file" and kind in ("ai", "doc") and not SECRET_ACTION.search(line):
                     note.append("파일 이름만 나오고, 읽거나 보내는 동작은 이 줄에 없어요")
+                elif rule["id"] == "secret-file" and kind in ("ai", "doc") and NEGATION_BEFORE.search(line[:col]):
+                    note.append("'하지 말라'는 문장 안에 나와요")
                 if rule["id"] == "download-exec" and _only_official_installers(line):
                     note.append("널리 쓰이는 공식 설치 주소예요 (그래도 무엇을 설치하는지는 확인하세요)")
                 if name_low in DOCKER_NAMES or name_low.endswith(".dockerfile"):
@@ -526,6 +547,8 @@ def check_lines(rel, text, out, kind, in_test):
             elif rule["id"] in ("hidden-unicode", "long-base64"):
                 if in_test:
                     note.append("시험·예시 폴더의 파일이에요")
+                if kind == "data":
+                    note.append("데이터 파일(JSON·CSV·노트북 등) 안의 글자예요. 열기만 해서는 실행되지 않아요")
             lowered = 0
             if note:
                 before = severity
@@ -576,6 +599,8 @@ def scan(root, quick=False):
     bins = {}
     for full, rel in zip(all_files, rels):
         kind, in_test = classify(rel)
+        if kind == "data" and rel.endswith(".json") and plugin_root_of(rel) is not None:
+            kind = "config"  # 플러그인 안의 JSON은 다른 이름이어도 훅 설정일 수 있어요 (plugin.json이 가리킬 수 있음)
         if quick and not is_quick_target(rel, kind):
             continue
         p = _parts(rel)

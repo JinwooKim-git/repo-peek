@@ -83,7 +83,8 @@ LINE_RULES = [
         "keywords": [".ssh", "id_rsa", "id_ed25519", ".aws", "gcloud", ".kube", "login data", "keychain", "find-generic", ".gnupg", "wallet.dat", ".netrc"],
         "severity": DANGER,
         "pattern": re.compile(
-            r"\.ssh/|\bid_rsa\b|\bid_ed25519\b|\.aws/credentials|\.config/gcloud|\.kube/config"
+            # 공개 키(.pub)는 비밀이 아니라서 빼요
+            r"\.ssh/(?![\w.-]*\.pub\b)|\bid_rsa\b(?!\.pub)|\bid_ed25519\b(?!\.pub)|\.aws/credentials|\.config/gcloud|\.kube/config"
             r"|Login Data|Library/Keychains|find-generic-password|\.gnupg/|wallet\.dat|\.netrc\b",
             re.I,
         ),
@@ -205,7 +206,8 @@ URL_PATTERN = re.compile(r"https?://([A-Za-z0-9.-]+)")
 OFFICIAL_INSTALLERS = re.compile(
     r"^https://(raw\.githubusercontent\.com/Homebrew/install/|claude\.ai/install\.(sh|ps1|cmd)\b|sh\.rustup\.rs\b"
     r"|astral\.sh/(uv|ruff)/|get\.docker\.com\b|bun\.sh/install\b|deno\.land/install\.(sh|ps1)\b"
-    r"|raw\.githubusercontent\.com/nvm-sh/nvm/|install\.python-poetry\.org\b|get\.pnpm\.io/install\.(sh|ps1)\b)",
+    r"|raw\.githubusercontent\.com/nvm-sh/nvm/|install\.python-poetry\.org\b|get\.pnpm\.io/install\.(sh|ps1)\b"
+    r"|ollama\.com/install\.sh\b|sdk\.cloud\.google\.com/?(?=[\s\"'`)|]|$))",
     re.I,
 )
 FULL_URL = re.compile(r"https?://[^\s\"'`)<>|;]+")
