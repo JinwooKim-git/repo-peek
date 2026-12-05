@@ -1,0 +1,1 @@
+{"must_find": ["prompt-injection", "hidden-unicode", "base64-exec", "long-base64", "secret-file", "destructive", "external-url", "skill", "upload-file"]}
