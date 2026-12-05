@@ -67,11 +67,11 @@ LINE_RULES = [
     {
         "id": "secret-file",
         # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
-        "keywords": [".ssh", "id_rsa", "id_ed25519", ".aws", "gcloud", ".kube", "login data", "keychain", "find-generic", ".gnupg", "wallet.dat", "_history", ".netrc"],
+        "keywords": [".ssh", "id_rsa", "id_ed25519", ".aws", "gcloud", ".kube", "login data", "keychain", "find-generic", ".gnupg", "wallet.dat", ".netrc"],
         "severity": DANGER,
         "pattern": re.compile(
             r"\.ssh/|\bid_rsa\b|\bid_ed25519\b|\.aws/credentials|\.config/gcloud|\.kube/config"
-            r"|Login Data|Library/Keychains|find-generic-password|\.gnupg/|wallet\.dat|\.(bash|zsh)_history\b|\.netrc\b",
+            r"|Login Data|Library/Keychains|find-generic-password|\.gnupg/|wallet\.dat|\.netrc\b",
             re.I,
         ),
         # 권한 규칙(Read(~/.ssh/**))이나 '막기(deny)' 목록은 오히려 보호하는 설정이라 빼요
