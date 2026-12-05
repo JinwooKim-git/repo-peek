@@ -114,7 +114,7 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 - 파일을 읽기만 하는 검사라서, 교묘하게 숨기거나 실행할 때 내려받는 악성 코드는 놓칠 수 있어요. 2026년 연구에서는 읽기 전용 검사기 8종이 변장한 악성 스킬을 80~90% 넘게 놓쳤어요 ([기사](https://cybersecuritynews.com/agent-skill-malware-targets-claude-code-and-openai-codex/)).
 - 새 세션 훅은 그 폴더의 훅과 **같은 시점에** 실행돼서, 이미 실행된 것을 막지는 못해요. 알려 주는 역할이에요. 그래서 가장 좋은 방법은 clone 직후, 열기 전에 검사하는 거예요.
 - 플러그인 훅은 Claude Code 안에서 일어난 clone만 봐요. 터미널에서 직접 clone했다면 명령어로 검사하세요.
-- Windows에서 `python3` 명령이 없으면 훅이 동작하지 않을 수 있어요. (확인 필요)
+- 훅은 `sh`로 작은 실행기(`hooks/run.sh`)를 돌려 python3 → python → py 순서로 파이썬 3.8 이상을 찾아요. Windows는 Git Bash가 깔려 있어야 동작해요(Claude Code가 Git Bash가 없으면 PowerShell로 훅을 돌리기 때문). 실제 Windows 컴퓨터에서는 아직 시험하지 못했어요.
 - 판정을 낮추는 규칙은 공격자가 악용할 수도 있어요. 낮춘 항목도 보고서에 그대로 보여 줘요.
 - repo-peek 저장소 자체를 검사하면 경고가 많이 나와요. `samples/`는 일부러 만든 가짜 위험 예시이고, `plugin/repo_peek/rules.py`는 '찾을 글자 목록'이라 주의로 잡혀요. 이런 예외를 따로 빼 주는 기능은 공격자도 쓸 수 있어서 일부러 만들지 않았어요.
 

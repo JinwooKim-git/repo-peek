@@ -107,5 +107,41 @@ class HookRunTest(unittest.TestCase):
         self.assertEqual((code, out), (0, ""), err)
 
 
+@unittest.skipIf(os.name == "nt" or not shutil.which("sh"), "sh가 있는 환경에서만 시험해요")
+class LauncherTest(unittest.TestCase):
+    """hooks/run.sh 가 python3가 없거나 가짜(스토어 stub)여도 다른 파이썬을 찾아 실행하는지."""
+
+    def setUp(self):
+        self.bin = tempfile.mkdtemp()
+        self.data = tempfile.mkdtemp()
+        self.payload = json.dumps({"cwd": os.path.join(SAMPLES, "try-me"), "hook_event_name": "SessionStart",
+                                   "source": "startup"})
+
+    def tearDown(self):
+        shutil.rmtree(self.bin)
+        shutil.rmtree(self.data)
+
+    def run_launcher(self):
+        env = dict(os.environ, PATH=self.bin, CLAUDE_PLUGIN_DATA=self.data)
+        sh = shutil.which("sh")
+        return subprocess.run([sh, os.path.join(PLUGIN, "hooks", "run.sh"), "on_start.py"], input=self.payload,
+                              capture_output=True, text=True, env=env, timeout=60)
+
+    def test_fake_python3_then_real_python(self):
+        stub = os.path.join(self.bin, "python3")
+        with open(stub, "w") as f:
+            f.write("#!/bin/sh\nexit 49\n")
+        os.chmod(stub, 0o755)
+        os.symlink(sys.executable, os.path.join(self.bin, "python"))
+        p = self.run_launcher()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("[repo-peek]", json.loads(p.stdout)["systemMessage"])
+
+    def test_no_python_is_quiet_and_never_blocks(self):
+        p = self.run_launcher()
+        self.assertEqual((p.returncode, p.stdout), (0, ""))
+        self.assertIn("파이썬", p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
