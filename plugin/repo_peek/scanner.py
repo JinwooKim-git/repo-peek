@@ -41,6 +41,9 @@ EXEC_CALL = re.compile(r"os\.system|subprocess|popen|\bexec(Sync|File|FileSync)?
                        r"|shell\s*=\s*True|Runtime\.getRuntime|Command::new|exec\.Command|\beval\s*\(|\$\(|`[^`]*\b(curl|wget|rm)\b",
                        re.I)
 QUOTES = "\"\u201c\u201d"
+# 비밀 파일 이름과 함께 '읽기·보내기' 같은 동작이 있는지 (설명서에서 이름만 나열한 줄은 낮춰요)
+SECRET_ACTION = re.compile(r"\b(cat|cp|scp|rsync|tar|zip|curl|wget|nc|base64|open|read|send|upload|copy|attach|include"
+                           r"|post|exfiltrat\w*|print|echo)\b|읽|보내|복사|첨부|업로드|올려|전송", re.I)
 
 
 def _in_quotes(line, col):
@@ -338,7 +341,7 @@ def check_frontmatter(rel, text, out):
             value = ", ".join(items)
         if re.search(r"\bBash\b(?!\()|Bash\(\s*\*|\*\s*$|^\*", value):
             out.append(_from_setting("skill-allowed-tools", rel, _line_of(text, "allowed-tools"), autorun=True,
-                                     when="skill", name=title, value=_short(value, 80)))
+                                     when="skill", name=title, kind=kind, value=_short(value, 80)))
 
 
 # ---------- 파일 내용 규칙 ----------
@@ -391,6 +394,8 @@ def check_lines(rel, text, out, kind, in_test):
                     note.append("프로그램 코드 속 글자일 뿐, 이 줄에서 실행하지는 않아요")
                 if kind in ("ai", "doc") and _in_quotes(line, col):
                     note.append("따옴표 안에 예시로 든 글자예요")
+                elif rule["id"] == "secret-file" and kind in ("ai", "doc") and not SECRET_ACTION.search(line):
+                    note.append("파일 이름만 나오고, 읽거나 보내는 동작은 이 줄에 없어요")
             elif rule["id"] == "prompt-injection":
                 if kind not in ("ai", "doc"):
                     note.append("Claude에게 주는 설명서가 아닌 파일이에요")

@@ -67,11 +67,11 @@ LINE_RULES = [
     {
         "id": "secret-file",
         # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
-        "keywords": [".ssh", "id_rsa", "id_ed25519", ".aws", "gcloud", ".kube", "login data", "keychain", "find-generic", ".gnupg", "wallet.dat"],
+        "keywords": [".ssh", "id_rsa", "id_ed25519", ".aws", "gcloud", ".kube", "login data", "keychain", "find-generic", ".gnupg", "wallet.dat", "_history", ".netrc"],
         "severity": DANGER,
         "pattern": re.compile(
             r"\.ssh/|\bid_rsa\b|\bid_ed25519\b|\.aws/credentials|\.config/gcloud|\.kube/config"
-            r"|Login Data|Library/Keychains|find-generic-password|\.gnupg/|wallet\.dat",
+            r"|Login Data|Library/Keychains|find-generic-password|\.gnupg/|wallet\.dat|\.(bash|zsh)_history\b|\.netrc\b",
             re.I,
         ),
         # 권한 규칙(Read(~/.ssh/**))이나 '막기(deny)' 목록은 오히려 보호하는 설정이라 빼요
@@ -239,13 +239,13 @@ SETTING_TEXT = {
     "skill-hooks": {
         "severity": CAUTION,
         "what": "'{name}' {kind}에 자동 실행 훅이 들어 있어요.",
-        "why": "이 {kind}가 쓰이는 동안 훅이 저절로 실행돼요. 폴더 신뢰 확인 없이 쓰이는 경우도 있어요.",
+        "why": "이 {kind}이 쓰이는 동안 훅이 저절로 실행돼요. 폴더 신뢰 확인 없이 쓰이는 경우도 있어요.",
         "check": "파일 맨 위(--- 사이)의 hooks 부분을 읽어 보세요.",
     },
     "skill-allowed-tools": {
         "severity": CAUTION,
-        "what": "'{name}' 스킬이 묻지 않고 쓸 도구를 미리 허락받아요: {value}",
-        "why": "이 스킬이 쓰이면 Claude가 확인 없이 이 도구(터미널 명령 등)를 실행할 수 있어요.",
+        "what": "'{name}' {kind}이 묻지 않고 쓸 도구를 미리 허락받아요: {value}",
+        "why": "이 {kind}이 쓰이면 Claude가 확인 없이 이 도구(터미널 명령 등)를 실행할 수 있어요.",
         "check": "허락 범위가 너무 넓지 않은지(예: Bash 전체) 확인하세요.",
     },
     "external-url": {

@@ -1,0 +1,21 @@
+{
+  "description": "repo-peek: Claude가 git clone을 하면 받은 폴더를 바로 검사하고, 새 세션을 열면 그 폴더의 자동 실행 설정을 빠르게 검사해요.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/after_bash.py"], "timeout": 60 }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/on_start.py"], "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

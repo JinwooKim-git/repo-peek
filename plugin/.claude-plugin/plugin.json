@@ -1,0 +1,10 @@
+{
+  "name": "repo-peek",
+  "displayName": "repo-peek (열기 전 검사)",
+  "version": "0.2.0",
+  "description": "git clone하거나 받은 저장소·스킬·플러그인을 Claude Code로 열기 전에, 자동으로 실행될 것과 위험 신호를 쉬운 한국어로 알려 줘요. 파일을 읽기만 하고 인터넷에 연결하지 않아요.",
+  "author": { "name": "JinwooKim-git" },
+  "homepage": "https://github.com/JinwooKim-git/repo-peek",
+  "repository": "https://github.com/JinwooKim-git/repo-peek",
+  "keywords": ["security", "skills", "hooks", "mcp", "korean", "보안"]
+}

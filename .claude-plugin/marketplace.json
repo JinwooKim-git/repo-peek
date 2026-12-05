@@ -1,0 +1,13 @@
+{
+  "name": "repo-peek",
+  "owner": { "name": "JinwooKim-git" },
+  "description": "Claude Code로 열기 전에 저장소·스킬·플러그인의 위험 신호를 한국어로 알려 주는 repo-peek 플러그인",
+  "plugins": [
+    {
+      "name": "repo-peek",
+      "source": "./plugin",
+      "description": "git clone 직후와 새 세션 시작 때 자동 실행 설정(훅, MCP, 스킬 훅)과 위험 신호를 한국어로 알려 줘요.",
+      "category": "security"
+    }
+  ]
+}

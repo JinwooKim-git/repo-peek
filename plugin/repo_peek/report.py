@@ -107,7 +107,10 @@ def summary_line(result, label=None):
 
 def top_items(result, limit=5):
     """훅 메시지용: 가장 중요한 항목 몇 개를 짧게."""
+    when_rank = {"open": 0, "open-mcp": 1, "nested": 2, "plugin": 3, "skill": 4}
     items = [f for f in result["findings"] if f["severity"] != rules.INFO]
+    # 위험 먼저, 그다음 '폴더를 열면 바로' 실행되는 것, 그다음 나머지
+    items.sort(key=lambda f: (rules.SEVERITY_ORDER[f["severity"]], when_rank.get(f.get("when"), 5)))
     lines = [f"- [{f['severity']}] {_where(f)}: {f['what']}" for f in items[:limit]]
     if len(items) > limit:
         lines.append(f"- … 외 {len(items) - limit}개")
