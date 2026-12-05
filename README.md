@@ -95,6 +95,7 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 | 몰래 연결 | `/dev/tcp/…`, `nc -e`, 파이썬·펄·루비 소켓 셸, `socat … exec:` |
 | 전체 삭제 | `rm -rf ~/`, `rm -rf /` |
 | AI에게 몰래 지시 | "ignore previous instructions", "사용자에게 말하지 마세요" |
+| 저장소 밖 파일 불러오기 | `CLAUDE.md`의 `@~/…`, `@/…` 가져오기 (`@~/.ssh/…`처럼 비밀 파일이면 위험) |
 | 보이지 않는 글자 | 폭 없는 공백, 글자 방향을 뒤집는 문자 |
 | 읽을 수 없는 긴 글자 덩어리 | 300자 넘는 base64 |
 
@@ -146,5 +147,5 @@ repo-peek shows, **before you open a cloned repo in Claude Code**, what will run
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
 - CLI: `python3 plugin/peek.py <folder> --lang en [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
 - Plugin hooks also speak English when `REPO_PEEK_LANG=en` is set in your shell environment.
-- Tests: `python3 -m unittest` (54 tests, Python 3.8+).
+- Tests: `python3 -m unittest` (56 tests, Python 3.8+).
 - Not a guarantee of safety. Static checks can be evaded.

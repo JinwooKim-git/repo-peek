@@ -73,6 +73,11 @@ RULES = {
         "why": "Claude may take this sentence as an instruction and do something you do not know about.",
         "check": "Read the lines around it yourself. Be extra suspicious if it is inside a hidden comment (<!-- -->).",
     },
+    "outside-import": {
+        "what": "Pulls a file from outside the repository into Claude's context (@path import).",
+        "why": "Contents of other files on your computer enter the conversation. Claude Code asks for approval the first time.",
+        "check": "Check which file is imported. If you do not recognize the path, do not approve it.",
+    },
     "long-base64": {
         "what": "Has a long block of unreadable encoded text.",
         "why": "This is often used to hide commands or programs. It may also be normal data such as an image.",

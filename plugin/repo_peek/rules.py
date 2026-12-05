@@ -168,6 +168,19 @@ LINE_RULES = [
         "check": "해당 줄 앞뒤를 직접 읽어 보세요. 숨긴 주석(<!-- -->) 안에 있다면 특히 의심하세요.",
     },
     {
+        "id": "outside-import",
+        # CLAUDE.md 같은 설명서의 '@경로' 가져오기 중, 저장소 밖(~/, /, ../)을 가리키는 것
+        "keywords": ["@~/", "@/", "@../"],
+        # @경로 가져오기는 CLAUDE.md 계열 파일에서만 동작해요
+        "only_files": re.compile(r"(^|/)CLAUDE(\.local)?\.md$|(^|/)\.claude/rules/[^/]+\.md$"),
+        "skip_code_spans": True,
+        "severity": INFO,
+        "pattern": re.compile(r"(?:^|(?<=\s))@(~/|/|\.\./)[^\s`]+"),
+        "what": "저장소 밖의 파일을 Claude에게 불러와 읽혀요 (@경로 가져오기).",
+        "why": "내 컴퓨터의 다른 파일 내용이 대화에 들어가요. 처음 한 번은 Claude Code가 허락을 물어봐요.",
+        "check": "어떤 파일을 불러오는지 확인하고, 모르는 경로면 허락하지 마세요.",
+    },
+    {
         "id": "long-base64",
         "severity": CAUTION,
         "pattern": re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{300,}={0,2}"),

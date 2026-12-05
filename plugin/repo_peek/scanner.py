@@ -42,7 +42,7 @@ EXEC_CALL = re.compile(r"os\.system|subprocess|popen|\bexec(Sync|File|FileSync)?
                        re.I)
 QUOTES = "\"\u201c\u201d"
 # 비밀 파일 이름과 함께 '읽기·보내기' 같은 동작이 있는지 (설명서에서 이름만 나열한 줄은 낮춰요)
-SECRET_ACTION = re.compile(r"\b(cat|cp|scp|rsync|tar|zip|curl|wget|nc|base64|open|read|send|upload|copy|attach|include"
+SECRET_ACTION = re.compile(r"(?:^|\s)@[~/.$]|\b(cat|cp|scp|rsync|tar|zip|curl|wget|nc|base64|open|read|send|upload|copy|attach|include"
                            r"|post|exfiltrat\w*|print|echo)\b|읽|보내|복사|첨부|업로드|올려|전송", re.I)
 
 
@@ -430,6 +430,8 @@ def check_lines(rel, text, out, kind, in_test):
         kws = rule.get("keywords")
         if kws and not any(k in low for k in kws):
             continue
+        if rule.get("only_files") and not rule["only_files"].search(rel.replace("\\", "/")):
+            continue
         hits = {}
         if lines is None:
             lines = text.split("\n")
@@ -469,6 +471,8 @@ def check_lines(rel, text, out, kind, in_test):
             line = lines[no - 1]
             if rule.get("unless") and rule["unless"].search(line):
                 continue
+            if rule.get("skip_code_spans") and line[:col].count("`") % 2 == 1:
+                continue  # `코드` 안의 글자는 가져오기로 처리되지 않아요
             if rule.get("line_requires") and not rule["line_requires"].search(line):
                 continue
             if rule.get("allowed_hosts"):

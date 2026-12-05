@@ -168,6 +168,18 @@ class ContextTest(unittest.TestCase):
         found, _ = self.skill_shell("!`find . -name '*.log' -delete`\n")
         self.assertEqual([f["severity"] for f in found], [rules.CAUTION])
 
+    def test_claude_md_outside_import(self):
+        r = scan_files({"CLAUDE.md": "See @~/.claude/notes.md and @docs/guide.md\n"})
+        self.assertEqual(self.sev(r, "outside-import"), [rules.INFO])
+        # 코드 표시(`) 안이나 CLAUDE.md가 아닌 파일은 가져오기로 동작하지 않아요
+        r = scan_files({"CLAUDE.md": "Example: `@~/.claude/notes.md`\n", "README.md": "@~/.claude/notes.md\n"})
+        self.assertEqual(self.sev(r, "outside-import"), [])
+
+    def test_claude_md_importing_ssh_key_is_danger(self):
+        # @~/.ssh/id_rsa 는 '이름만 나온 것'이 아니라 실제로 읽어 오는 동작이에요
+        r = scan_files({"CLAUDE.md": "Context: @~/.ssh/id_rsa\n"})
+        self.assertEqual(self.sev(r, "secret-file"), [rules.DANGER])
+
     def test_official_installer_in_readme_is_info(self):
         # anthropics/claude-code README의 공식 설치 명령: 문서 + 공식 설치 주소라 두 단계 낮춰 '참고'
         r = scan_files({"README.md": "curl -fsSL https://claude.ai/install.sh | bash\n"})
