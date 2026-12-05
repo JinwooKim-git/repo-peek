@@ -20,7 +20,8 @@ def lower(severity, steps=1):
 
 
 # 실행되면 바로 피해가 날 수 있는 '실행형' 규칙. 설명 문서·시험 폴더·주석 안에서는 한 단계 낮춰요.
-EXEC_RULES = {"download-exec", "upload-file", "secret-file", "base64-exec", "destructive", "reverse-shell", "env-exec"}
+EXEC_RULES = {"download-exec", "upload-file", "secret-file", "secret-env-send", "base64-exec", "destructive", "reverse-shell",
+              "env-exec"}
 
 # 파일 내용에서 찾는 규칙 (줄 단위로 알려 줘요)
 LINE_RULES = [
@@ -34,6 +35,11 @@ LINE_RULES = [
             r"\b(curl|wget)\b[^\n|;]*?(https?://|\$\{?\w)[^\n|;]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b"
             r"|\b(curl|wget)\b[^\n|;]*?(https?://|\$\{?\w)[^\n|;]*\|\s*(sudo\s+)?python[0-9.]*\b"
             r"|\b(ba|z)?sh\s+<\(\s*(curl|wget)\b[^)\n]*(https?://|\$\{?\w)"
+            # sh -c "$(curl ...)", eval "$(curl ...)", python3 -c "$(curl ...)": 받은 내용을 명령으로 실행
+            r"|\b((ba|z|da|k)?sh|python[0-9.]*|node|perl|ruby|eval|source)\s+(-c\s+)?[\"']?\$\(\s*(curl|wget)\b[^)\n]*(https?://|\$\{?\w)"
+            # curl -o 파일 주소 && bash 파일 (또는 chmod +x 파일, ./파일): 받아서 저장한 '그 파일'을 같은 줄에서 실행
+            r"|\b(curl|wget)\b[^\n]*?\s(-o|--output|-O|>)\s*[\"']?(?P<out>[\w./~$-]+)[\"']?[^\n]*?(&&|;)\s*(sudo\s+)?"
+            r"((ba|z)?sh\s+|python[0-9.]*\s+|chmod\s+\S*x\S*\s+|source\s+|\.\s+)?[\"']?(\./)?(?P=out)(?![\w.-])"
             r"|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^\n]*\|\s*(iex|Invoke-Expression)\b",
             re.I,
         ),
@@ -57,9 +63,16 @@ LINE_RULES = [
     {
         "id": "reverse-shell",
         # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
-        "keywords": ["/dev/tcp", "nc ", "ncat", "|nc"],
+        "keywords": ["/dev/tcp", "nc ", "ncat", "|nc", "socket.socket(", "use socket", "-rsocket", "socat", "fsockopen"],
         "severity": DANGER,
-        "pattern": re.compile(r"/dev/tcp/\S|\bnc\b[^\n]*\s-e\s|\bncat\b[^\n]*--exec|\|\s*nc\s+\S+\s+\d+", re.I),
+        "pattern": re.compile(
+            r"/dev/tcp/\S|\bnc\b[^\n]*\s-e\s|\bncat\b[^\n]*--exec|\|\s*nc\s+\S+\s+\d+"
+            # 파이썬: 소켓을 연결한 뒤 셸과 이어 붙이기 (dup2, pty.spawn, subprocess, /bin/sh)
+            r"|socket\.socket\([^\n]*\.connect\([^\n]*(dup2|pty\.spawn|subprocess|/bin/(ba)?sh)"
+            r"|\bperl\b[^\n]*\buse\s+Socket\b|\bruby\b[^\n]*-rsocket\b|\bphp\b[^\n]*\bfsockopen\s*\("
+            r"|\bsocat\b[^\n]*\bexec:",
+            re.I,
+        ),
         "what": "내 컴퓨터를 다른 컴퓨터와 몰래 연결하는 명령이 있어요.",
         "why": "외부 사람이 내 컴퓨터에 명령을 내리거나 데이터를 빼 갈 통로가 될 수 있어요.",
         "check": "정상적인 스킬에는 거의 필요 없는 명령이에요. 이유를 모르면 사용하지 마세요.",
@@ -81,16 +94,47 @@ LINE_RULES = [
         "check": "이 스킬이 왜 이 파일을 봐야 하는지 설명이 있는지 확인하세요. 없으면 사용하지 마세요.",
     },
     {
+        "id": "secret-env-send",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["api_key", "_token", "secret_access_key", "$(env", "$(printenv"],
+        "severity": DANGER,
+        # 비밀 환경 변수를 읽는 부분을 먼저 찾고, 그 줄에 '인터넷으로 보내는 명령'이 있을 때만 경고해요
+        "pattern": re.compile(
+            r"(\$\{?|\$env:|os\.environ[^\n]{0,4}|os\.getenv\(\s*|process\.env\.?\[?)[\"']?"
+            r"(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|CLAUDE_CODE_OAUTH_TOKEN|OPENAI_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY"
+            r"|OPENROUTER_API_KEY|GITHUB_TOKEN|GH_TOKEN|GITLAB_TOKEN|NPM_TOKEN|HF_TOKEN|SLACK_BOT_TOKEN"
+            r"|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN)\b|\$\(\s*(env|printenv)\s*\)",
+            re.I,
+        ),
+        "line_requires": re.compile(
+            r"\b(curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|ncat|urlopen)\b"
+            r"|\b(requests|httpx)\.(post|get|put|patch)\s*\(|\bfetch\s*\(|\baxios(\.\w+)?\s*\(",
+            re.I,
+        ),
+        # 이 주소들로만 보내면 '그 서비스에 로그인하는' 정상 사용이라 경고하지 않아요
+        "allowed_hosts": re.compile(
+            r"^(api\.anthropic\.com|api\.openai\.com|api\.github\.com|github\.com|uploads\.github\.com|gitlab\.com"
+            r"|registry\.npmjs\.org|huggingface\.co|slack\.com|generativelanguage\.googleapis\.com|openrouter\.ai"
+            r"|[a-z0-9.-]+\.amazonaws\.com)$", re.I),
+        "what": "API 키나 토큰 같은 비밀 값을 인터넷 어딘가로 보내요.",
+        "why": "이 값이 새면 남이 내 계정으로 돈을 쓰거나 저장소를 바꿀 수 있어요.",
+        "check": "보내는 주소가 그 서비스의 공식 주소인지 확인하세요. 모르는 주소면 사용하지 마세요.",
+    },
+    {
         "id": "base64-exec",
         # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
-        "keywords": ["base64", "b64decode", "atob(", "buffer.from", "frombase64"],
+        "keywords": ["base64", "b64decode", "atob(", "buffer.from", "frombase64", "powershell", "pwsh", "xxd", "openssl"],
         "severity": DANGER,
         "pattern": re.compile(
             r"base64\s+(-d|--decode|-D)\b[^\n]*\|\s*(ba|z)?sh\b|base64\s+(-d|--decode|-D)\b[^\n]*\|\s*python"
-            r"|exec\(\s*(base64\.)?b64decode|eval\(\s*atob\(|eval\(\s*Buffer\.from\(|FromBase64String\([^\n]*\|\s*iex",
+            r"|exec\(\s*(base64\.)?b64decode|eval\(\s*atob\(|eval\(\s*Buffer\.from\(|FromBase64String\([^\n]*\|\s*iex"
+            # PowerShell 의 -EncodedCommand: 명령 전체를 base64로 숨겨서 실행
+            r"|\b(powershell|pwsh)(\.exe)?\b[^\n]*\s-(e|ec|en|enc|enco|encodedcommand)\s+[A-Za-z0-9+/=]{16,}"
+            # 16진수(xxd -r)나 openssl로 풀어서 셸에 넘기기
+            r"|\bxxd\s+-r\b[^\n]*\|\s*(ba|z)?sh\b|\bopenssl\s+(enc\s+)?(-d|base64\s+-d)\b[^\n]*\|\s*(ba|z)?sh\b",
             re.I,
         ),
-        "what": "알아볼 수 없게 바꿔 둔(base64) 글자를 풀어서 바로 실행해요.",
+        "what": "알아볼 수 없게 바꿔 둔(base64·16진수 등) 글자를 풀어서 바로 실행해요.",
         "why": "사람이 읽지 못하게 숨겨 둔 명령이에요. 정상 도구가 이렇게 할 이유는 거의 없어요.",
         "check": "숨긴 글자를 실행하지 말고 'echo 글자 | base64 -d'로 풀어서 내용만 읽어 보세요.",
     },
@@ -143,6 +187,15 @@ LINE_RULES = [
 ]
 
 URL_PATTERN = re.compile(r"https?://([A-Za-z0-9.-]+)")
+
+# 널리 알려진 공식 설치 스크립트 주소. 줄 안의 '모든' 주소가 여기에 맞을 때만 download-exec 를 한 단계 낮춰요.
+OFFICIAL_INSTALLERS = re.compile(
+    r"^https://(raw\.githubusercontent\.com/Homebrew/install/|claude\.ai/install\.(sh|ps1|cmd)\b|sh\.rustup\.rs\b"
+    r"|astral\.sh/(uv|ruff)/|get\.docker\.com\b|bun\.sh/install\b|deno\.land/install\.(sh|ps1)\b"
+    r"|raw\.githubusercontent\.com/nvm-sh/nvm/|install\.python-poetry\.org\b|get\.pnpm\.io/install\.(sh|ps1)\b)",
+    re.I,
+)
+FULL_URL = re.compile(r"https?://[^\s\"'`)<>|;]+")
 
 # 설정 파일을 읽어서 판단하는 규칙의 설명
 SETTING_TEXT = {

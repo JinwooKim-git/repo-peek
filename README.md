@@ -86,11 +86,12 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 
 | 규칙 | 예시 |
 | --- | --- |
-| 받아서 바로 실행 | `curl … \| bash`, `irm … \| iex` |
+| 받아서 바로 실행 | `curl … \| bash`, `sh -c "$(curl …)"`, `curl -o a.sh … && bash a.sh`, `irm … \| iex` |
 | 파일을 밖으로 보내기 | `curl -F f=@…`, `curl -T …` |
 | 비밀 파일 접근 | `~/.ssh/`, `.aws/credentials`, 브라우저 저장 비밀번호 |
-| 숨긴 명령 실행 | `base64 -d \| bash`, `exec(b64decode(…))` |
-| 몰래 연결 | `/dev/tcp/…`, `nc -e` |
+| 비밀 값 보내기 | `curl … $ANTHROPIC_API_KEY`(공식 API 주소로만 보내면 경고 안 함), `curl -d "$(env)" …` |
+| 숨긴 명령 실행 | `base64 -d \| bash`, `exec(b64decode(…))`, `powershell -enc …`, `xxd -r -p … \| sh` |
+| 몰래 연결 | `/dev/tcp/…`, `nc -e`, 파이썬·펄·루비 소켓 셸, `socat … exec:` |
 | 전체 삭제 | `rm -rf ~/`, `rm -rf /` |
 | AI에게 몰래 지시 | "ignore previous instructions", "사용자에게 말하지 마세요" |
 | 보이지 않는 글자 | 폭 없는 공백, 글자 방향을 뒤집는 문자 |
@@ -106,6 +107,8 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 - 파이썬·자바스크립트 코드 속 글자일 뿐, 그 줄에서 실행하지 않는 경우
 - 큰따옴표 안에 예시로 든 글자
 - 비밀 파일 **이름만** 나오고 읽거나 보내는 동작이 없는 설명
+- 널리 쓰이는 공식 설치 주소(Homebrew, Claude Code, rustup, uv 등). 같은 줄에 모르는 주소가 하나라도 있으면 낮추지 않아요
+- `Dockerfile` 안의 명령 (컨테이너 안에서만 실행돼요)
 
 자동 실행 설정(훅, MCP 등)은 어디에 있든 낮추지 않아요.
 

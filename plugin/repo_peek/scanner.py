@@ -100,7 +100,7 @@ def classify(rel):
     in_test = any(p.lower() in TEST_DIRS for p in parts[:-1]) or bool(TEST_FILE.search(name))
     if name in AI_FILES or (ext in (".md", ".mdx") and any(p in AI_DIRS for p in parts[:-1])):
         kind = "ai"
-    elif ext in SCRIPT_EXT or name in ("Makefile", "Dockerfile", "justfile"):
+    elif ext in SCRIPT_EXT or name in ("Makefile", "Dockerfile", "Containerfile", "justfile") or ext == ".dockerfile":
         kind = "script"
     elif ext in CONFIG_EXT or name.startswith(".env"):
         kind = "config"
@@ -355,8 +355,28 @@ def _line_starts(text):
     return starts
 
 
+DOCKER_NAMES = {"dockerfile", "containerfile"}
+
+
+def _only_official_installers(line):
+    urls = rules.FULL_URL.findall(line)
+    return bool(urls) and all(rules.OFFICIAL_INSTALLERS.match(u) for u in urls)
+
+
+_KW_CACHE = {}
+
+
+def _keyword_re(rule):
+    """규칙의 키워드들을 한 번에 찾는 정규식 (한 번 만들어 두고 다시 써요)."""
+    rid = rule["id"]
+    if rid not in _KW_CACHE:
+        _KW_CACHE[rid] = re.compile("|".join(re.escape(k) for k in rule["keywords"]))
+    return _KW_CACHE[rid]
+
+
 def check_lines(rel, text, out, kind, in_test):
     starts = None
+    low_starts = None
     lines = None
     low = text.lower()
     for rule in rules.LINE_RULES:
@@ -364,25 +384,55 @@ def check_lines(rel, text, out, kind, in_test):
         if kws and not any(k in low for k in kws):
             continue
         hits = {}
-        for m in rule["pattern"].finditer(text):
-            if rule["id"] == "hidden-unicode":
-                if m.start() == 0 and text[0] == "\ufeff":
-                    continue  # 파일 맨 앞 BOM은 정상
-                if _is_emoji_joiner(text, m.start()):
-                    continue
-            if starts is None:
-                starts = _line_starts(text)
-                lines = text.split("\n")
-            no = bisect.bisect_right(starts, m.start())
+        if lines is None:
+            lines = text.split("\n")
+        if starts is None:
+            starts = _line_starts(text)
+        found = []
+        if kws:
+            # 빠르게: 키워드가 있는 줄 근처에서만 규칙을 돌려요.
+            # 'ignore⏎previous instructions'처럼 두 줄에 걸쳐 쓴 문장도 놓치지 않게, 그 줄과 다음 줄을 함께 봐요.
+            if low_starts is None:
+                low_starts = _line_starts(low)
+            candidates = set()
+            for km in _keyword_re(rule).finditer(low):
+                i = bisect.bisect_right(low_starts, km.start()) - 1
+                candidates.add(i)
+                if i > 0:
+                    candidates.add(i - 1)
+            n = len(starts)
+            for i in sorted(candidates):
+                window_end = starts[i + 2] - 1 if i + 2 < n else len(text)
+                line_end = starts[i + 1] if i + 1 < n else len(text) + 1
+                m = rule["pattern"].search(text, starts[i], window_end)
+                if m and m.start() < line_end:
+                    found.append((i + 1, m.start() - starts[i]))
+        else:
+            for m in rule["pattern"].finditer(text):
+                if rule["id"] == "hidden-unicode":
+                    if m.start() == 0 and text[0] == "\ufeff":
+                        continue  # 파일 맨 앞 BOM은 정상
+                    if _is_emoji_joiner(text, m.start()):
+                        continue
+                no = bisect.bisect_right(starts, m.start())
+                found.append((no, m.start() - starts[no - 1]))
+        for no, col in found:
             if no in hits:
                 continue
             line = lines[no - 1]
             if rule.get("unless") and rule["unless"].search(line):
                 continue
-            hits[no] = (line, m.start() - starts[no - 1])
+            if rule.get("line_requires") and not rule["line_requires"].search(line):
+                continue
+            if rule.get("allowed_hosts"):
+                hosts = [h.group(1) for h in rules.URL_PATTERN.finditer(line)]
+                if hosts and all(rule["allowed_hosts"].match(h) for h in hosts):
+                    continue  # 그 서비스의 공식 주소로만 보내요 (정상 사용)
+            hits[no] = (line, col)
         shown = 0
         is_shell = kind == "script" and (os.path.splitext(rel)[1].lower() in SHELL_EXT or
                                          os.path.basename(rel) in SHELL_NAMES)
+        name_low = os.path.basename(rel).lower()
         for no, (line, col) in sorted(hits.items()):
             severity, note = rule["severity"], []
             if rule["id"] in rules.EXEC_RULES:
@@ -392,12 +442,19 @@ def check_lines(rel, text, out, kind, in_test):
                     note.append("시험·예시 폴더의 파일이에요")
                 if kind == "script" and line.lstrip().startswith(COMMENT_START) and not line.lstrip().startswith("#!"):
                     note.append("코드 주석 안이에요")
-                elif kind == "script" and not is_shell and not EXEC_CALL.search(line):
+                elif (kind == "script" and not is_shell and not EXEC_CALL.search(line)
+                      and rule["id"] != "secret-env-send"):  # 코드 속 requests.post(...) 는 그 자체가 '보내기'예요
                     note.append("프로그램 코드 속 글자일 뿐, 이 줄에서 실행하지는 않아요")
                 if kind in ("ai", "doc") and _in_quotes(line, col):
                     note.append("따옴표 안에 예시로 든 글자예요")
                 elif rule["id"] == "secret-file" and kind in ("ai", "doc") and not SECRET_ACTION.search(line):
                     note.append("파일 이름만 나오고, 읽거나 보내는 동작은 이 줄에 없어요")
+                if rule["id"] == "download-exec" and _only_official_installers(line):
+                    note.append("널리 쓰이는 공식 설치 주소예요 (그래도 무엇을 설치하는지는 확인하세요)")
+                if name_low in DOCKER_NAMES or name_low.endswith(".dockerfile"):
+                    note.append("Docker 컨테이너(격리된 가상 환경)를 만들 때 그 안에서만 실행돼요")
+                if rule["id"] == "secret-env-send" and not rules.URL_PATTERN.search(line):
+                    note.append("보내는 주소가 변수라서 어디로 가는지 이 줄만으로는 알 수 없어요")
             elif rule["id"] == "prompt-injection":
                 if kind not in ("ai", "doc"):
                     note.append("Claude에게 주는 설명서가 아닌 파일이에요")
