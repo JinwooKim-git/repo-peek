@@ -24,8 +24,11 @@ Claude Code에서 저장소의 `.claude/settings.json`에 적힌 **훅(hook, 정
 ### 1. Claude Code 플러그인으로 (자동 검사)
 
 ```text
-/plugin install repo-peek --marketplace JinwooKim-git/repo-peek
+/plugin marketplace add JinwooKim-git/repo-peek
+/plugin install repo-peek@repo-peek
 ```
+
+첫 줄은 이 저장소를 '플러그인 가게(마켓플레이스)'로 등록하고, 둘째 줄은 그 가게에서 repo-peek를 설치해요.
 
 설치하면 두 가지가 자동으로 일어나요.
 
@@ -133,6 +136,7 @@ python3 tools/corpus_check.py <검사할 폴더들>   # 실제 저장소로 잘�
 
 repo-peek shows, **before you open a cloned repo in Claude Code**, what will run automatically (hooks, `env`, helper commands, `.mcp.json` servers, plugin hooks/monitors, skill frontmatter hooks) and flags risky patterns (download-and-execute, file upload, secret file access, encoded payloads, reverse shells, destructive deletes, prompt-injection phrases, invisible Unicode). Output is in plain Korean.
 
+- Install: `/plugin marketplace add JinwooKim-git/repo-peek` then `/plugin install repo-peek@repo-peek`.
 - Read-only, offline, no API key, Python standard library only.
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
 - CLI: `python3 plugin/peek.py <folder> [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
