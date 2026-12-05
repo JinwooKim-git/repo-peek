@@ -308,6 +308,12 @@ SETTING_TEXT = {
         "why": "이 {kind}이 쓰이는 동안 훅이 저절로 실행돼요. 폴더 신뢰 확인 없이 쓰이는 경우도 있어요.",
         "check": "파일 맨 위(--- 사이)의 hooks 부분을 읽어 보세요.",
     },
+    "npm-install-script": {
+        "severity": INFO,
+        "what": "npm install을 하면 저절로 실행되는 스크립트 '{key}'가 있어요: {command}",
+        "why": "Claude에게 '설치해 줘'라고 하면 이 명령도 같이 실행돼요. 공격자가 자주 숨기는 곳이에요.",
+        "check": "명령이 무엇을 하는지 읽어 보세요. 모르겠으면 npm install --ignore-scripts 로 설치하세요.",
+    },
     "skill-shell": {
         "severity": CAUTION,
         "what": "'{name}' {kind}을 불러오는 순간 바로 실행되는 명령이 {count}개 있어요: {command}",
@@ -335,5 +341,6 @@ WHEN_TEXT = {
     "nested": "하위 폴더에서 Claude Code를 켜면",
     "plugin": "이 안의 플러그인을 설치해서 켜면",
     "skill": "이 스킬·에이전트가 쓰일 때",
+    "install": "npm install 같은 설치 명령을 실행하면",
 }
-WHEN_ORDER = ["open", "open-mcp", "nested", "skill", "plugin"]
+WHEN_ORDER = ["open", "open-mcp", "nested", "skill", "plugin", "install"]

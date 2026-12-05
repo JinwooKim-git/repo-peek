@@ -82,6 +82,16 @@ class HookRunTest(unittest.TestCase):
         code, out, err = run_hook("after_bash.py", self.bash_payload("git clone https://x.invalid/safe-repo"), self.data)
         self.assertEqual((code, out), (0, ""), err)
 
+    def test_clone_with_only_npm_scripts_is_quiet(self):
+        # npm install 때 실행되는 스크립트(참고)만 있는 저장소는 clone 알림을 띄우지 않아요
+        repo = os.path.join(self.tmp, "npm-only")
+        os.makedirs(repo)
+        with open(os.path.join(repo, "package.json"), "w") as f:
+            f.write('{"scripts": {"prepare": "husky"}}')
+        code, out, err = run_hook("after_bash.py", self.bash_payload("git clone https://example.invalid/npm-only"),
+                                  self.data)
+        self.assertEqual((code, out), (0, ""), err)
+
     def test_other_commands_are_quiet(self):
         code, out, err = run_hook("after_bash.py", self.bash_payload("ls -la"), self.data)
         self.assertEqual((code, out), (0, ""), err)

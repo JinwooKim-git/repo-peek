@@ -11,6 +11,7 @@ WHEN = {
     "nested": "When you open a subfolder in Claude Code",
     "plugin": "When you install and enable a plugin inside",
     "skill": "When this skill or agent is used",
+    "install": "When you run an install command such as npm install",
 }
 
 NOTES = {
@@ -168,6 +169,11 @@ RULES = {
         "what": "The {kind} '{name}' contains auto-run hooks.",
         "why": "Hooks run by themselves while this {kind} is in use, sometimes without a folder trust check.",
         "check": "Read the hooks part at the top of the file (between the --- lines).",
+    },
+    "npm-install-script": {
+        "what": "Has a script '{key}' that runs automatically on npm install: {command}",
+        "why": "If you ask Claude to 'set it up', this command runs too. Attackers often hide things here.",
+        "check": "Read what the command does. If unsure, install with npm install --ignore-scripts.",
     },
     "skill-shell": {
         "what": "The {kind} '{name}' has {count} command(s) that run the moment it loads: {command}",

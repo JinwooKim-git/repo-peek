@@ -111,7 +111,8 @@ def main():
     for target in clone_targets(command, cwd):
         result = common.scanner.scan(target)
         c = common.report.counts(result["findings"])
-        autorun = [f for f in result["findings"] if f["autorun"]]
+        # npm install 때만 실행되는 스크립트(참고)만 있으면 조용히 넘어가요 (너무 흔해서)
+        autorun = [f for f in result["findings"] if f["autorun"] and f.get("when") != "install"]
         if not (c["위험"] or c["주의"] or autorun):
             continue
         label = os.path.basename(target)

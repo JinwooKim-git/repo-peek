@@ -288,6 +288,13 @@ def check_json_file(rel, text, out, plugin_root_of):
         check_lsp(data, rel, text, out)
     elif name == "monitors.json" and parent == "monitors":
         check_monitors(data, rel, text, out)
+    elif name == "package.json" and isinstance(data, dict) and isinstance(data.get("scripts"), dict):
+        # Claude에게 '설치해 줘'라고 하면 npm install 과 함께 저절로 실행되는 스크립트
+        for key in NPM_INSTALL_SCRIPTS:
+            cmd = data["scripts"].get(key)
+            if isinstance(cmd, str) and cmd.strip():
+                out.append(_from_setting("npm-install-script", rel, _line_of(text, f'"{key}"'), autorun=True,
+                                         when="install", key=key, command=_short(cmd)))
     elif name == "plugin.json" and parent == ".claude-plugin" and isinstance(data, dict):
         hooks = data.get("hooks")
         for h in (hooks if isinstance(hooks, list) else [hooks]):
@@ -302,6 +309,9 @@ def check_json_file(rel, text, out, plugin_root_of):
             check_monitors(exp["monitors"], rel, text, out)
         if isinstance(data.get("monitors"), list):
             check_monitors(data["monitors"], rel, text, out)
+
+
+NPM_INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 
 
 # ---------- 스킬·에이전트 (파일 맨 위 --- 사이의 설정) ----------

@@ -8,6 +8,7 @@
 - 판정 낮추기: 설명 문서, 시험 폴더, 주석, 코드 속 글자, 따옴표 예시, 이름만 나온 비밀 파일
 - `--quick`, `--version` 옵션, 키워드 미리 거르기로 큰 저장소 검사 속도 약 2.5배 향상
 - 열어 봐도 되는 연습 샘플 `samples/try-me` (세션 시작 알림 직접 확인용)
+- 새 검사 `npm-install-script`: package.json의 설치 때 실행 스크립트를 '설치 명령을 실행하면' 묶음에 표시(참고)
 - 새 검사 `outside-import`: CLAUDE.md의 저장소 밖 `@경로` 가져오기(참고). `@~/.ssh/id_rsa`처럼 비밀 파일을 불러오면 위험
 - Windows 대비: 훅이 Claude Code 입력을 UTF-8로 읽고, 출력은 \uXXXX로 적어 어떤 콘솔 인코딩에서도 깨지지 않게. 보고서 경로는 Windows에서도 `/`로 표시
 - GitHub Actions 시험 설정(`.github/workflows/test.yml`): 우분투(파이썬 3.8·3.13), macOS, Windows에서 시험 실행 (GitHub에 올린 뒤부터 동작)

