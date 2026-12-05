@@ -68,10 +68,13 @@ def render(result, show_info=True, title="repo-peek 검사 보고서"):
         out.extend(f"  · {t}" for t in SAFE_OPEN_TIPS)
     out.append("")
 
-    out.append("━━ 2. 위험과 주의 ━━")
+    listed = [f for f in fs if f["severity"] != rules.INFO and f["rule"] in INVENTORY_ONLY]
+    out.append("━━ 2. 위험과 주의 (1번 목록에 이미 나온 것은 빼고) ━━" if listed else "━━ 2. 위험과 주의 ━━")
     serious = [f for f in fs if f["severity"] != rules.INFO and f["rule"] not in INVENTORY_ONLY]
     if serious:
         out.extend(_block(f) + "\n" for f in serious)
+    elif listed:
+        out.append(f"1번 목록의 주의·위험 {len(listed)}개 말고는 찾지 못했어요.\n")
     else:
         out.append("찾지 못했어요.\n")
 

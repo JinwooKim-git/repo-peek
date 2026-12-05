@@ -36,6 +36,9 @@ class SampleTest(unittest.TestCase):
     def test_bad_plugin(self):
         self.check("bad-plugin")
 
+    def test_try_me(self):
+        self.check("try-me")
+
 
 if __name__ == "__main__":
     unittest.main()
