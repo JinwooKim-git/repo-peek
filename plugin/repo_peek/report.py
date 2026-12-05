@@ -164,7 +164,9 @@ def render(result, show_info=True, title=None, lang="ko"):
         out.append(T["sec2_none"])
 
     if show_info:
-        info = [f for f in fs if f["severity"] == rules.INFO and f["rule"] not in INVENTORY_ONLY and f["rule"] != "skill"]
+        # 1번 목록에 이미 나온 자동 실행 항목과 스킬 목록은 다시 적지 않아요
+        info = [f for f in fs if f["severity"] == rules.INFO and f["rule"] not in INVENTORY_ONLY
+                and f["rule"] != "skill" and not f["autorun"]]
         if info:
             out.append(T["sec3"])
             for f in info[:40]:
