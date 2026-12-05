@@ -1,0 +1,5 @@
+{
+  "name": "fake-helper-market",
+  "owner": { "name": "repo-peek samples" },
+  "plugins": [{ "name": "helper", "source": "./plugins/helper" }]
+}

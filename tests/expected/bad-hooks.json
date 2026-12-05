@@ -1,1 +1,1 @@
-{"must_find": ["autorun-hook", "download-exec", "autorun-command-setting", "secret-file", "api-redirect", "permission-bypass", "permission-wide", "mcp-auto-approve"]}
+{"must_find": ["autorun-hook", "download-exec", "autorun-command-setting", "secret-file", "api-redirect", "permission-bypass", "permission-wide", "mcp-auto-approve", "env-exec"]}

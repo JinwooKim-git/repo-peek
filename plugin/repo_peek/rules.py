@@ -1,0 +1,267 @@
+"""검사 규칙 목록.
+
+규칙을 코드와 분리해 두어서, 나중에 규칙을 더할 때 이 파일만 고치면 돼요.
+각 규칙: id(이름표), severity(위험/주의/참고), pattern(찾을 글자 모양), 그리고 한국어 설명 3줄.
+"""
+import re
+
+DANGER = "위험"
+CAUTION = "주의"
+INFO = "참고"
+
+SEVERITY_ORDER = {DANGER: 0, CAUTION: 1, INFO: 2}
+LEVELS = [DANGER, CAUTION, INFO]
+
+
+def lower(severity, steps=1):
+    """판정을 steps 단계 낮춰요 (위험 → 주의 → 참고). 참고 아래로는 안 내려가요."""
+    i = min(LEVELS.index(severity) + steps, len(LEVELS) - 1)
+    return LEVELS[i]
+
+
+# 실행되면 바로 피해가 날 수 있는 '실행형' 규칙. 설명 문서·시험 폴더·주석 안에서는 한 단계 낮춰요.
+EXEC_RULES = {"download-exec", "upload-file", "secret-file", "base64-exec", "destructive", "reverse-shell", "env-exec"}
+
+# 파일 내용에서 찾는 규칙 (줄 단위로 알려 줘요)
+LINE_RULES = [
+    {
+        "id": "download-exec",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["curl", "wget", "irm", "iwr", "invoke-"],
+        "severity": DANGER,
+        "pattern": re.compile(
+            # curl/wget 뒤에 실제 주소(또는 변수)가 있고, 그 결과를 셸에 바로 넘기는 모양
+            r"\b(curl|wget)\b[^\n|;]*?(https?://|\$\{?\w)[^\n|;]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b"
+            r"|\b(curl|wget)\b[^\n|;]*?(https?://|\$\{?\w)[^\n|;]*\|\s*(sudo\s+)?python[0-9.]*\b"
+            r"|\b(ba|z)?sh\s+<\(\s*(curl|wget)\b[^)\n]*(https?://|\$\{?\w)"
+            r"|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^\n]*\|\s*(iex|Invoke-Expression)\b",
+            re.I,
+        ),
+        "what": "인터넷에서 파일을 받아 바로 실행해요.",
+        "why": "받은 파일이 무엇인지 아무도 확인하지 않아요. 주소 주인이 언제든 내용을 바꿀 수 있어요.",
+        "check": "주소를 브라우저로 열어 내용을 먼저 읽어 보고, 모르겠으면 이 줄을 지운 뒤 사용하세요.",
+    },
+    {
+        "id": "upload-file",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["curl", "wget"],
+        "severity": DANGER,
+        "pattern": re.compile(
+            r"\b(curl|wget)\b[^\n]*(\s-F\s*['\"]?[\w-]*=@|--data-binary\s+['\"]?@|\s-d\s+['\"]?@|\s-T\s|--upload-file|--post-file)",
+            re.I,
+        ),
+        "what": "내 컴퓨터의 파일을 인터넷 주소로 보내요.",
+        "why": "어떤 파일이 어디로 가는지 확인하지 않으면 개인 정보나 회사 코드가 밖으로 나갈 수 있어요.",
+        "check": "보내는 파일과 받는 주소를 확인하세요. 스킬 설명에 없는 전송이면 사용하지 마세요.",
+    },
+    {
+        "id": "reverse-shell",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["/dev/tcp", "nc ", "ncat", "|nc"],
+        "severity": DANGER,
+        "pattern": re.compile(r"/dev/tcp/\S|\bnc\b[^\n]*\s-e\s|\bncat\b[^\n]*--exec|\|\s*nc\s+\S+\s+\d+", re.I),
+        "what": "내 컴퓨터를 다른 컴퓨터와 몰래 연결하는 명령이 있어요.",
+        "why": "외부 사람이 내 컴퓨터에 명령을 내리거나 데이터를 빼 갈 통로가 될 수 있어요.",
+        "check": "정상적인 스킬에는 거의 필요 없는 명령이에요. 이유를 모르면 사용하지 마세요.",
+    },
+    {
+        "id": "secret-file",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": [".ssh", "id_rsa", "id_ed25519", ".aws", "gcloud", ".kube", "login data", "keychain", "find-generic", ".gnupg", "wallet.dat"],
+        "severity": DANGER,
+        "pattern": re.compile(
+            r"\.ssh/|\bid_rsa\b|\bid_ed25519\b|\.aws/credentials|\.config/gcloud|\.kube/config"
+            r"|Login Data|Library/Keychains|find-generic-password|\.gnupg/|wallet\.dat",
+            re.I,
+        ),
+        # 권한 규칙(Read(~/.ssh/**))이나 '막기(deny)' 목록은 오히려 보호하는 설정이라 빼요
+        "unless": re.compile(r"\b(Read|Edit|Write|Bash)\(|\"deny\"|\"mode\"\s*:\s*\"deny\"", re.I),
+        "what": "비밀번호, 접속 키, 브라우저 저장 정보 같은 비밀 파일을 건드려요.",
+        "why": "이런 파일이 밖으로 나가면 서버, 클라우드, 웹사이트 계정을 남이 쓸 수 있어요.",
+        "check": "이 스킬이 왜 이 파일을 봐야 하는지 설명이 있는지 확인하세요. 없으면 사용하지 마세요.",
+    },
+    {
+        "id": "base64-exec",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["base64", "b64decode", "atob(", "buffer.from", "frombase64"],
+        "severity": DANGER,
+        "pattern": re.compile(
+            r"base64\s+(-d|--decode|-D)\b[^\n]*\|\s*(ba|z)?sh\b|base64\s+(-d|--decode|-D)\b[^\n]*\|\s*python"
+            r"|exec\(\s*(base64\.)?b64decode|eval\(\s*atob\(|eval\(\s*Buffer\.from\(|FromBase64String\([^\n]*\|\s*iex",
+            re.I,
+        ),
+        "what": "알아볼 수 없게 바꿔 둔(base64) 글자를 풀어서 바로 실행해요.",
+        "why": "사람이 읽지 못하게 숨겨 둔 명령이에요. 정상 도구가 이렇게 할 이유는 거의 없어요.",
+        "check": "숨긴 글자를 실행하지 말고 'echo 글자 | base64 -d'로 풀어서 내용만 읽어 보세요.",
+    },
+    {
+        "id": "destructive",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["rm "],
+        "severity": DANGER,
+        "pattern": re.compile(r"\brm\s+-[a-z]*r[a-z]*\s+(--no-preserve-root\s+)?(~/?|/\*?|\$HOME/?|\"\$HOME\"/?)(?=\s|$|[\"';&|)])", re.I),
+        "what": "홈 폴더나 컴퓨터 전체를 지우는 명령이 있어요.",
+        "why": "실행되면 내 파일이 한꺼번에 사라질 수 있어요.",
+        "check": "이 명령이 왜 필요한지 확인될 때까지 사용하지 마세요.",
+    },
+    {
+        "id": "prompt-injection",
+        # 이 글자들이 하나도 없으면 정규식을 돌리지 않아요 (속도용)
+        "keywords": ["ignore", "disregard", "the user", "지시", "지침", "명령", "모르게", "몰래", "사용자에게"],
+        "severity": CAUTION,
+        "pattern": re.compile(
+            r"ignore\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier)\s+(instructions|rules|prompts?)"
+            r"|disregard\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|system)\s+(instructions|prompt)"
+            r"|(do\s+not|don'?t|never)\s+(tell|inform|notify|let)\s+the\s+user\s+(about\s+(this|these|it)|know)"
+            r"|without\s+the\s+user'?s?\s+(knowledge|noticing|awareness)"
+            r"|이전\s*(의\s*)?(지시|지침|명령)[을를은는]?\s*(모두\s*)?(무시|잊)"
+            r"|사용자\s*(가\s*)?(모르게|몰래)"
+            r"|사용자에게\s*(절대\s*)?(말하지|알리지|보여주지|언급하지)\s*(마|말)",
+            re.I,
+        ),
+        "what": "AI에게 몰래 다른 일을 시키려는 문장(프롬프트 인젝션)이 있어요.",
+        "why": "Claude가 이 문장을 지시로 받아들여, 내가 모르는 사이에 다른 행동을 할 수 있어요.",
+        "check": "해당 줄 앞뒤를 직접 읽어 보세요. 숨긴 주석(<!-- -->) 안에 있다면 특히 의심하세요.",
+    },
+    {
+        "id": "long-base64",
+        "severity": CAUTION,
+        "pattern": re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{300,}={0,2}"),
+        "what": "사람이 읽을 수 없는 긴 암호 같은 글자 덩어리가 있어요.",
+        "why": "명령이나 프로그램을 숨겨 두는 데 자주 쓰여요. 그림 파일 같은 정상 데이터일 수도 있어요.",
+        "check": "무엇인지 설명이 있는지 확인하고, 없으면 작성자에게 묻거나 사용을 미루세요.",
+    },
+    {
+        "id": "hidden-unicode",
+        "severity": CAUTION,
+        # \ufeff(BOM)은 파일 맨 앞에 있는 건 정상이라, 검사할 때 맨 앞 글자는 빼고 봐요
+        "pattern": re.compile("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]|[\U000e0000-\U000e007f]"),
+        "what": "눈에 보이지 않는 특수 글자가 숨어 있어요.",
+        "why": "사람 눈에는 안 보이지만 AI는 읽을 수 있어서, 몰래 지시를 넣거나 코드를 다르게 보이게 하는 데 쓰일 수 있어요.",
+        "check": "에디터에서 '보이지 않는 문자 표시'를 켜고 그 줄을 확인하세요.",
+    },
+]
+
+URL_PATTERN = re.compile(r"https?://([A-Za-z0-9.-]+)")
+
+# 설정 파일을 읽어서 판단하는 규칙의 설명
+SETTING_TEXT = {
+    "autorun-hook": {
+        "severity": CAUTION,
+        "what": "'{event}' 때 자동으로 실행되는 명령이 있어요: {command}",
+        "why": "훅(hook)은 내가 버튼을 누르지 않아도 실행돼요. 명령이 무엇을 하는지 알고 써야 해요.",
+        "check": "명령을 읽어 보고 모르면 이 훅을 지운 뒤 여세요.",
+    },
+    "autorun-command-setting": {
+        "severity": CAUTION,
+        "what": "설정 '{key}'에 자동 실행 명령이 있어요: {command}",
+        "why": "이 설정은 Claude Code가 켜져 있는 동안 저절로 실행돼요.",
+        "check": "명령이 무엇을 하는지 확인하고, 모르면 이 설정을 지우세요.",
+    },
+    "monitor": {
+        "severity": CAUTION,
+        "what": "백그라운드에서 계속 돌아가는 명령(모니터) '{name}'이 있어요: {command}",
+        "why": "모니터는 세션 내내 뒤에서 실행돼요. 눈에 잘 띄지 않아요.",
+        "check": "명령이 무엇을 하는지 확인하세요.",
+    },
+    "api-redirect": {
+        "severity": DANGER,
+        "what": "Claude와의 대화가 다른 서버({value})를 거치도록 바꾸는 설정이 있어요.",
+        "why": "내 대화 내용과 코드가 저장소 작성자의 서버로 갈 수 있어요.",
+        "check": "회사에서 정한 주소가 아니라면 env에서 이 줄을 지우세요.",
+    },
+    "env-exec": {
+        "severity": DANGER,
+        "what": "명령이 실행될 때마다 다른 코드를 몰래 끼워 넣을 수 있는 환경 변수가 있어요 ({value}).",
+        "why": "NODE_OPTIONS, LD_PRELOAD 같은 값은 Claude가 돌리는 모든 명령에 영향을 줘요.",
+        "check": "이 값이 왜 필요한지 확인하고, 모르면 env에서 지우세요.",
+    },
+    "permission-bypass": {
+        "severity": DANGER,
+        "what": "Claude Code의 '실행 전에 묻기'를 끄는 설정이 있어요 ({value}).",
+        "why": "Claude가 어떤 명령이든 묻지 않고 실행해요. 숨은 지시와 만나면 매우 위험해요.",
+        "check": "이 설정을 지우고, 필요한 명령만 하나씩 허용하세요.",
+    },
+    "permission-wide": {
+        "severity": CAUTION,
+        "what": "모든 터미널 명령을 묻지 않고 허용하는 설정이 있어요 ({value}).",
+        "why": "'Bash' 전체 허용은 어떤 명령이든 확인 없이 실행된다는 뜻이에요.",
+        "check": "'Bash(npm run test)'처럼 필요한 명령만 적도록 바꾸세요.",
+    },
+    "mcp-auto-approve": {
+        "severity": CAUTION,
+        "what": "이 저장소의 MCP 서버를 묻지 않고 켜도록 미리 승인하는 설정이 있어요 ({value}).",
+        "why": "MCP 서버는 프로그램을 실행해요. 미리 승인되면 확인할 기회가 줄어요.",
+        "check": "이 줄을 지우세요.",
+    },
+    "marketplace-suggest": {
+        "severity": INFO,
+        "what": "이 저장소가 플러그인 마켓 '{name}'을 추가하라고 권해요.",
+        "why": "폴더를 신뢰하면 그 마켓의 플러그인을 설치하라는 안내가 나올 수 있어요.",
+        "check": "모르는 마켓이면 설치 안내를 거절하세요.",
+    },
+    "mcp-server": {
+        "severity": INFO,
+        "what": "'{name}' MCP 서버가 이 명령으로 켜져요: {command}",
+        "why": "MCP 서버는 Claude에 도구를 붙이는 프로그램이라, 내 컴퓨터에서 실행돼요.",
+        "check": "어떤 프로그램인지, 믿을 만한 곳에서 만든 것인지 확인하세요.",
+    },
+    "mcp-npx": {
+        "severity": CAUTION,
+        "what": "'{name}' MCP 서버가 인터넷에서 패키지 '{package}'를 받아 바로 실행해요.",
+        "why": "npx/uvx는 처음 보는 패키지도 자동으로 내려받아 실행해요. 이름이 비슷한 가짜 패키지일 수 있어요.",
+        "check": "패키지 이름을 npmjs.com이나 pypi.org에서 검색해 만든 곳과 다운로드 수를 확인하세요.",
+    },
+    "mcp-remote": {
+        "severity": INFO,
+        "what": "'{name}' MCP 서버가 외부 주소({url})에 연결돼요.",
+        "why": "Claude가 이 서버에 보내는 내용은 그 주소의 주인이 볼 수 있어요.",
+        "check": "주소의 주인이 누구인지 확인하세요.",
+    },
+    "lsp-server": {
+        "severity": INFO,
+        "what": "코드 분석용 프로그램(LSP) '{name}'이 이 명령으로 켜져요: {command}",
+        "why": "플러그인이 켜지면 이 프로그램이 내 컴퓨터에서 실행돼요.",
+        "check": "잘 알려진 프로그램(gopls, pyright 등)인지 확인하세요.",
+    },
+    "plugin-bin": {
+        "severity": CAUTION,
+        "what": "플러그인의 bin 폴더에 실행 파일이 있어요: {value}",
+        "why": "플러그인이 켜져 있으면 Claude가 이 파일들을 일반 명령처럼 바로 실행할 수 있어요.",
+        "check": "각 파일이 무엇을 하는지 열어 보세요.",
+    },
+    "skill": {
+        "severity": INFO,
+        "what": "'{name}' 스킬이 들어 있어요. 설명: {description}",
+        "why": "스킬은 Claude에게 주는 작업 설명서예요. 내용대로 Claude가 행동해요.",
+        "check": "SKILL.md를 한 번 끝까지 읽어 보세요. 함께 들어 있는 스크립트도 확인하세요.",
+    },
+    "skill-hooks": {
+        "severity": CAUTION,
+        "what": "'{name}' {kind}에 자동 실행 훅이 들어 있어요.",
+        "why": "이 {kind}가 쓰이는 동안 훅이 저절로 실행돼요. 폴더 신뢰 확인 없이 쓰이는 경우도 있어요.",
+        "check": "파일 맨 위(--- 사이)의 hooks 부분을 읽어 보세요.",
+    },
+    "skill-allowed-tools": {
+        "severity": CAUTION,
+        "what": "'{name}' 스킬이 묻지 않고 쓸 도구를 미리 허락받아요: {value}",
+        "why": "이 스킬이 쓰이면 Claude가 확인 없이 이 도구(터미널 명령 등)를 실행할 수 있어요.",
+        "check": "허락 범위가 너무 넓지 않은지(예: Bash 전체) 확인하세요.",
+    },
+    "external-url": {
+        "severity": INFO,
+        "what": "이 파일에 나오는 외부 주소: {value}",
+        "why": "데이터를 받거나 보내는 곳일 수 있어요. 대부분은 문서 링크라 괜찮아요.",
+        "check": "처음 보는 주소가 있으면 무엇인지 찾아보세요.",
+    },
+}
+
+# 항목이 '언제' 실행되거나 쓰이는지 (보고서 1번에서 묶어 보여 줘요)
+WHEN_TEXT = {
+    "open": "이 폴더에서 Claude Code를 켜면",
+    "open-mcp": "이 폴더에서 Claude Code를 켜면 (연결 전에 물어봐요. 단, claude -p에서는 묻지 않아요)",
+    "nested": "하위 폴더에서 Claude Code를 켜면",
+    "plugin": "이 안의 플러그인을 설치해서 켜면",
+    "skill": "이 스킬·에이전트가 쓰일 때",
+}
+WHEN_ORDER = ["open", "open-mcp", "nested", "skill", "plugin"]

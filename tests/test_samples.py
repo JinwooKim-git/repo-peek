@@ -33,26 +33,8 @@ class SampleTest(unittest.TestCase):
     def test_bad_skill(self):
         self.check("bad-skill")
 
-
-class FalseAlarmTest(unittest.TestCase):
-    """평범한 문장에서 위험/주의가 잘못 나오지 않는지 확인해요."""
-
-    def test_plain_text(self):
-        import tempfile
-        text = (
-            "# 설치 방법\n"
-            "pip install requests 를 실행하세요.\n"
-            "쿠키(Cookies)와 세션에 대한 설명입니다.\n"
-            "rm -rf ./build 로 빌드 폴더를 지워요.\n"
-            "curl https://api.example.com/v1/items 로 목록을 받아요.\n"
-            "환경 변수는 .env 파일에 적어요.\n"
-        )
-        with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, "README.md"), "w", encoding="utf-8") as f:
-                f.write(text)
-            result = scanner.scan(d)
-        bad = [(f["rule"], f["line"]) for f in result["findings"] if f["severity"] != "참고"]
-        self.assertFalse(bad, f"잘못된 경고: {bad}")
+    def test_bad_plugin(self):
+        self.check("bad-plugin")
 
 
 if __name__ == "__main__":

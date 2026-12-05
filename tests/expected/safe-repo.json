@@ -1,1 +1,1 @@
-{"must_find": ["external-url"], "must_not_severity": ["위험", "주의"]}
+{"must_find": ["skill"], "must_not_severity": ["위험", "주의"]}
