@@ -154,10 +154,12 @@ def _hook_commands(hooks):
                 raw = hook.get("command") or hook.get("url") or hook.get("prompt") or hook.get("tool")
                 if raw:
                     shown = str(raw)
+                    needle = str(raw)
                     args = hook.get("args")
                     if isinstance(args, list) and args:
                         shown = " ".join([shown] + [str(a) for a in args])
-                    yield event, shown, str(raw)
+                        needle = str(args[0])  # 'python3'처럼 흔한 명령보다 첫 인자가 줄 번호 찾기에 정확해요
+                    yield event, shown, needle
 
 
 def check_hooks(hooks, rel, text, out, when):

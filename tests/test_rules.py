@@ -165,6 +165,22 @@ class ContextTest(unittest.TestCase):
             q = scanner.scan(d, quick=True)
         self.assertEqual(q["files"], 0)
 
+    def test_exec_form_hooks_get_their_own_line(self):
+        # "command": "python3" 이 두 번 나와도 각 훅의 줄 번호가 따로 나와야 해요
+        text = ('{"hooks": {\n'
+                ' "PostToolUse": [{"hooks": [{"type": "command", "command": "python3", "args": ["a.py"]}]}],\n'
+                ' "SessionStart": [{"hooks": [{"type": "command", "command": "python3", "args": ["b.py"]}]}]\n'
+                '}}\n')
+        r = scan_files({".claude/settings.json": text})
+        lines = sorted(f["line"] for f in r["findings"] if f["rule"] == "autorun-hook")
+        self.assertEqual(lines, [2, 3])
+
+    def test_own_plugin_has_no_danger(self):
+        # repo-peek 자기 자신을 검사해도 '위험'은 없어야 해요 (규칙 목록 글자는 '주의'까지만)
+        here = os.path.dirname(os.path.abspath(__file__))
+        r = scanner.scan(os.path.join(here, "..", "plugin"))
+        self.assertEqual([f["file"] for f in r["findings"] if f["severity"] == rules.DANGER], [])
+
 
 if __name__ == "__main__":
     unittest.main()
