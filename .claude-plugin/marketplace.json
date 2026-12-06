@@ -8,6 +8,12 @@
       "source": "./plugin",
       "description": "git clone 직후와 새 세션 시작 때 자동 실행 설정(훅, MCP, 스킬 훅)과 위험 신호를 한국어로 알려 줘요.",
       "category": "security"
+    },
+    {
+      "name": "repo-peek-lite",
+      "source": "./lite",
+      "description": "파이썬·훅 없이 Claude가 직접 읽어서, 저장소·스킬·플러그인의 자동 실행과 위험 신호를 알려 주는 스킬판이에요.",
+      "category": "security"
     }
   ]
 }

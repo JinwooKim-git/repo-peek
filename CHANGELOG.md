@@ -1,5 +1,10 @@
 # 바뀐 점
 
+## repo-peek-lite 0.1.0 (2026-12-06)
+- 새 스킬판 `lite/`: 파이썬·훅 없이 Claude가 안내문대로 폴더를 읽고 자동 실행과 위험 신호를 알려 줌. Claude 플러그인 목록 규칙(검증되지 않은 조직은 Markdown·JSON·이미지만)에 맞춤
+- 아이콘 `lite/.claude-plugin/icon.png`
+- 마켓 파일에 `repo-peek-lite` 추가
+
 ## 0.2.1 (2026-12-06)
 - 플러그인 목록 제출 준비: 훅 명령이 실행할 파일을 `${CLAUDE_PLUGIN_ROOT}`부터 전체 경로로 넘김, 표시 이름을 `repo-peek`으로(한 가지 글자 체계), plugin 폴더 README에 무엇을 실행·읽기·쓰기·보내는지 적음
 

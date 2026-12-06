@@ -57,6 +57,16 @@ python3 repo-peek/plugin/peek.py 어떤-저장소 --out 보고서.md   # 파일�
 
 끝날 때 돌려주는 번호: 위험 있음 `2`, 주의만 있음 `1`, 없음 `0`.
 
+### 3. 스킬판 repo-peek-lite (파이썬 없이)
+
+파이썬도 훅도 없이, Claude가 안내문(스킬)대로 폴더를 직접 읽고 같은 형식으로 알려 주는 가벼운 판이에요. 자동 알림은 없고, "열기 전에 검사해 줘"라고 부탁할 때 검사해요. Claude 앱과 Cowork처럼 파이썬을 돌리기 어려운 곳에서도 쓸 수 있게 만들었어요.
+
+```text
+/plugin install repo-peek-lite --marketplace JinwooKim-git/repo-peek
+```
+
+자세한 내용: [lite/README.md](lite/README.md)
+
 ## 보고서 예시
 
 ```text
@@ -155,6 +165,7 @@ repo-peek shows, **before you open a cloned repo in Claude Code**, what will run
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
 - CLI: `python3 plugin/peek.py <folder> --lang en [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
 - Plugin hooks also speak English when `REPO_PEEK_LANG=en` is set in your shell environment.
-- Tests: `python3 -m unittest` (66 tests, Python 3.8+).
+- Tests: `python3 -m unittest` (76 tests, Python 3.8+).
 - Not a guarantee of safety. Static checks can be evaded.
+- `repo-peek-lite` (folder `lite/`): the same check as a single Markdown skill, with no Python and no hooks. Claude reads the folder itself when you ask. Install: `/plugin install repo-peek-lite --marketplace JinwooKim-git/repo-peek`.
 - License: MIT.
