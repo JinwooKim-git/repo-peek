@@ -143,11 +143,18 @@ class LauncherTest(unittest.TestCase):
         shutil.rmtree(self.bin)
         shutil.rmtree(self.data)
 
-    def run_launcher(self):
+    def run_launcher(self, script="on_start.py"):
         env = dict(os.environ, PATH=self.bin, CLAUDE_PLUGIN_DATA=self.data)
         sh = shutil.which("sh")
-        return subprocess.run([sh, os.path.join(PLUGIN, "hooks", "run.sh"), "on_start.py"], input=self.payload,
+        return subprocess.run([sh, os.path.join(PLUGIN, "hooks", "run.sh"), script], input=self.payload,
                               capture_output=True, text=True, env=env, timeout=60)
+
+    def test_full_script_path_like_hooks_json(self):
+        # hooks.json은 스크립트를 ${CLAUDE_PLUGIN_ROOT}/hooks/on_start.py 처럼 전체 경로로 넘겨요
+        os.symlink(sys.executable, os.path.join(self.bin, "python3"))
+        p = self.run_launcher(os.path.join(os.path.abspath(PLUGIN), "hooks", "on_start.py"))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("[repo-peek]", json.loads(p.stdout)["systemMessage"])
 
     def test_fake_python3_then_real_python(self):
         stub = os.path.join(self.bin, "python3")

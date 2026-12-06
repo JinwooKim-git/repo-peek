@@ -1,5 +1,8 @@
 # 바뀐 점
 
+## 0.2.1 (2026-12-06)
+- 플러그인 목록 제출 준비: 훅 명령이 실행할 파일을 `${CLAUDE_PLUGIN_ROOT}`부터 전체 경로로 넘김, 표시 이름을 `repo-peek`으로(한 가지 글자 체계), plugin 폴더 README에 무엇을 실행·읽기·쓰기·보내는지 적음
+
 ## 0.2.0 (2026-12-06)
 - Claude Code 플러그인으로 묶음: clone 직후 검사 훅(PostToolUse), 새 세션 빠른 검사 훅(SessionStart), `/repo-peek:check` 스킬
 - 실제 공개 저장소 7곳으로 잘못된 경고 줄이기 (예: anthropics/skills 경고 13개 → 0개)
