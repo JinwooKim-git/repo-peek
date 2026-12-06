@@ -1,6 +1,7 @@
 """플러그인 훅 시험: Claude Code가 훅에 보내는 JSON을 흉내 내서, 훅이 제대로 반응하는지 확인해요."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -91,6 +92,17 @@ class HookRunTest(unittest.TestCase):
         code, out, err = run_hook("after_bash.py", self.bash_payload("git clone https://example.invalid/npm-only"),
                                   self.data)
         self.assertEqual((code, out), (0, ""), err)
+
+    def test_report_path_uses_one_separator(self):
+        # Windows에서 CLAUDE_PLUGIN_DATA가 / 로 오면 경로에 / 와 \ 가 섞여 보이던 문제(사용자 PC 시험에서 발견)
+        data = self.data.replace(os.sep, "/") + "/extra/.."
+        code, out, err = run_hook("after_bash.py", self.bash_payload("git clone https://x.invalid/bad-hooks"), data)
+        self.assertEqual(code, 0, err)
+        m = re.search(r"\(보고서: (.+?)\)\s*$", json.loads(out)["systemMessage"], re.M)
+        self.assertIsNotNone(m)
+        path = m.group(1)
+        self.assertEqual(path, os.path.normpath(path))
+        self.assertTrue(os.path.isfile(path))
 
     def test_other_commands_are_quiet(self):
         code, out, err = run_hook("after_bash.py", self.bash_payload("ls -la"), self.data)

@@ -18,6 +18,8 @@
 - 시험 실행을 `python3 -m unittest` 한 줄로
 - 우회 수법 23가지로 시험해서 놓치던 12가지 중 11가지를 잡도록 규칙 추가: `sh -c "$(curl …)"`, `eval "$(curl …)"`, 받아 저장한 파일을 같은 줄에서 실행, PowerShell `-enc`, `xxd -r`, 파이썬·펄·루비·socat 연결, 비밀 환경 변수 보내기(새 규칙 `secret-env-send`)
 - 공식 설치 주소와 Dockerfile 안의 명령은 한 단계 낮춤
+- MIT 라이선스(`LICENSE`, `plugin/LICENSE`, plugin.json `license`), 플러그인 폴더 안내 `plugin/README.md`
+- Windows에서 알림 속 보고서 경로에 `/`와 `\`가 섞여 보이던 문제 수정(사용자 PC 시험에서 발견)
 - 키워드가 있는 줄(과 다음 줄)에만 규칙을 돌려 큰 저장소 검사 시간 약 2배 단축 (4.6초 → 2.8초)
 - 훅 실행기 `hooks/run.sh`: python3가 없거나 Windows 스토어의 가짜 python3여도 python, py를 찾아 실행 (파이썬이 없으면 조용히 넘어감)
 - 파이썬 3.8, 3.11, 3.12, 3.13에서 시험 통과 확인

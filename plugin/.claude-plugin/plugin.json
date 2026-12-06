@@ -6,5 +6,6 @@
   "author": { "name": "JinwooKim-git" },
   "homepage": "https://github.com/JinwooKim-git/repo-peek",
   "repository": "https://github.com/JinwooKim-git/repo-peek",
+  "license": "MIT",
   "keywords": ["security", "skills", "hooks", "mcp", "korean", "보안"]
 }

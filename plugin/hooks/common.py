@@ -32,6 +32,8 @@ def read_input():
 def data_dir():
     """보고서와 '이미 본 폴더' 기록을 두는 곳. 플러그인이면 CLAUDE_PLUGIN_DATA, 아니면 ~/.repo-peek."""
     d = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(os.path.expanduser("~"), ".repo-peek")
+    # Windows에서 CLAUDE_PLUGIN_DATA가 'C:/Users/...'처럼 / 로 오면 보고서 경로에 / 와 \ 가 섞여 보여서 한 가지로 맞춰요
+    d = os.path.abspath(d)
     os.makedirs(d, exist_ok=True)
     return d
 

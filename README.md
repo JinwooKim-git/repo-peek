@@ -140,6 +140,10 @@ python3 tools/corpus_check.py <검사할 폴더들>   # 실제 저장소로 잘�
 
 더 깊은 검사가 필요하면 함께 써 보세요: [Snyk Agent Scan](https://github.com/snyk/agent-scan), [Cisco Skill Scanner](https://github.com/cisco-ai-defense/skill-scanner), [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector). repo-peek는 "열기 전, 자동 실행되는 것"과 "쉬운 한국어 설명"에 집중해요.
 
+## 라이선스
+
+[MIT](LICENSE). 누구나 자유롭게 쓰고 고칠 수 있어요. 대신 "있는 그대로" 제공하고 보증하지 않아요. 검사에서 아무것도 안 나와도 안전하다는 뜻은 아니에요.
+
 ---
 
 ## English summary
@@ -151,5 +155,6 @@ repo-peek shows, **before you open a cloned repo in Claude Code**, what will run
 - As a Claude Code plugin it scans right after Claude runs `git clone`, and does a quick scan of the folder at session start.
 - CLI: `python3 plugin/peek.py <folder> --lang en [--quick] [--json] [--out report.md]`. Exit code 2 = danger, 1 = caution, 0 = none.
 - Plugin hooks also speak English when `REPO_PEEK_LANG=en` is set in your shell environment.
-- Tests: `python3 -m unittest` (64 tests, Python 3.8+).
+- Tests: `python3 -m unittest` (65 tests, Python 3.8+).
 - Not a guarantee of safety. Static checks can be evaded.
+- License: MIT.
