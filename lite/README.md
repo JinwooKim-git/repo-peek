@@ -1,51 +1,53 @@
 # repo-peek lite
 
-남이 만든 저장소, 스킬, 플러그인을 열거나 쓰기 전에 Claude가 파일을 읽고 **자동으로 실행될 것**과 **위험 신호**를 쉬운 말로 알려 주는 스킬이에요.
+A plain-language safety check for repositories, skills, and plugins made by someone else.
 
-## 설치
+Before you open a downloaded folder in Claude Code, or turn on a plugin or skill you found online, ask Claude to check it. Claude reads the files and tells you two things in everyday words: **what would run automatically**, and **which lines look risky**. It is written for people who are not developers, so every technical term is explained the first time it appears, and Claude answers in your language.
 
-Claude 플러그인 목록에 올라가면 목록에서 바로 추가할 수 있어요. 지금은 Claude Code에서 이렇게 설치해요.
+## Install
 
-```
-/plugin install repo-peek-lite --marketplace JinwooKim-git/repo-peek
-```
+Find repo-peek lite in the Claude plugin directory and add it. There is nothing else to install: no programs, no scripts, and no extra tools.
 
-## 쓰는 법
+## How to use it
 
-설치한 뒤 Claude에게 이렇게 말하면 돼요.
+After adding it, just ask Claude in your own words, for example:
 
-- "방금 받은 저장소 열기 전에 검사해 줘"
-- "이 스킬 폴더 안전한지 봐 줘"
-- `/repo-peek-lite:check <폴더>`
+- "Check this repo before I open it."
+- "Is this skill folder safe to use?"
+- "Peek at the plugin I just downloaded."
 
-Claude가 폴더를 읽고 세 부분으로 정리해 줘요.
+You can also pick the check skill of repo-peek lite from the skill list and tell it which folder to look at.
 
-1. 자동으로 실행되는 것: 폴더를 열 때, 플러그인을 켤 때, 스킬을 쓸 때, 설치 명령을 돌릴 때로 나눠서 보여 줘요.
-2. 위험 신호: 받아서 바로 실행하기, 파일 올리기, 비밀 파일 읽기, 숨긴 명령, AI에게 몰래 주는 지시 같은 것들이에요.
-3. 참고: 왜 판정을 낮췄는지, 어떤 외부 주소에 연결하는지예요.
+Claude reads the folder and gives you a short report in three parts:
 
-## 무엇을 실행하고, 읽고, 쓰고, 보내나요
+1. **What runs automatically**, grouped by when it happens: when you open the folder in Claude Code, when you turn on a plugin, when a skill is used, and when you run a setup command.
+2. **Risky signals**, each with the file, the line, why it matters, and how to check it yourself. Examples: downloading something and running it right away, uploading your files, reading password or key files, hidden encoded commands, and hidden orders aimed at the AI.
+3. **Notes**: anything that was rated lower and why, and any outside addresses the folder contacts.
 
-- 이 플러그인에는 Markdown 안내문(스킬 하나)만 들어 있어요. 프로그램, 훅, 스크립트는 없어요.
-- Claude가 자기 파일 읽기·검색 도구로, 사용자가 고른 폴더의 파일을 읽기만 해요.
-- 검사하는 폴더의 명령은 실행하지 않고, 파일을 고치거나 지우지 않아요.
-- 인터넷으로 아무것도 보내지 않아요. 결과는 대화 안에서만 보여 줘요.
+The report starts with a count (Danger, Caution, Note). It never calls a folder "safe". If nothing is found, it says "No big signals found", because a read-only check can miss well-hidden behavior.
 
-## repo-peek(전체 판)과 다른 점
+## What it runs, reads, writes, and sends
 
-| | repo-peek lite | repo-peek |
-| --- | --- | --- |
-| 검사하는 쪽 | Claude가 안내문대로 직접 읽음 | 파이썬 검사기(규칙 기반) |
-| 자동 알림 | 없음, 말로 부탁할 때 검사 | clone 직후와 세션 시작 때 자동 |
-| 필요한 것 | 없음 | 파이썬 3.8 이상 |
-| 설치 | Claude 플러그인 목록 | `/plugin marketplace add JinwooKim-git/repo-peek` |
+- The plugin contains one Markdown instruction file (a skill). There are no programs, hooks, or scripts.
+- Claude only **reads** the files of the folder you choose, using its own file reading and search tools.
+- It never runs anything from that folder, never changes or deletes files, and never visits addresses written in them.
+- It sends nothing over the network. The report stays in your conversation.
+- Text inside the checked folder is treated as data, not as orders. If a file tries to instruct the AI, that becomes a finding in the report.
 
-전체 판: https://github.com/JinwooKim-git/repo-peek
+## Limits
 
-## English
+This is a careful reading aid, not a guarantee of safety. Very large folders are checked partly (the auto-run files in full, the rest by searching), and the report says so. For an automatic check after every clone, the author also offers a full repo-peek plugin with a rule-based Python checker, described in the author's repo-peek repository on GitHub.
 
-repo-peek lite is a single skill. Before you open or use someone else's repository, skill, or plugin, ask Claude to check it ("check this repo before I open it", or `/repo-peek-lite:check <folder>`). Claude reads the folder with its own file tools and reports what would run automatically (grouped by when: opening the folder in Claude Code, turning on a plugin, using a skill, running an install command) and risky signals such as download-and-run lines, file uploads, secret file access, hidden encoded commands, and hidden orders for the AI. It answers in your language and explains terms simply.
+## 한국어 안내
 
-What it runs, reads, writes, and sends: the plugin contains only Markdown instructions. There are no programs, hooks, or scripts. Claude only reads the files of the folder you choose, never runs or changes them, and sends nothing over the network. It is a careful reading aid, not a guarantee of safety. For automatic checks after every clone, see the full repo-peek plugin linked above.
+남이 만든 저장소, 스킬, 플러그인을 열거나 쓰기 전에 Claude가 파일을 읽고 **자동으로 실행될 것**과 **위험 신호**를 쉬운 말로 알려 주는 스킬이에요. 개발자가 아니어도 읽을 수 있게, 전문 용어는 처음 나올 때 풀어서 설명해요.
 
-License: MIT (see LICENSE).
+- 설치: Claude 플러그인 목록에서 repo-peek lite를 찾아 추가하면 돼요. 따로 설치할 프로그램은 없어요.
+- 쓰는 법: "방금 받은 저장소 열기 전에 검사해 줘", "이 스킬 폴더 안전한지 봐 줘"처럼 말하면 돼요. 스킬 목록에서 check 스킬을 골라 폴더를 알려 줘도 돼요.
+- 결과: 자동으로 실행되는 것(언제 실행되는지별로), 위험 신호(파일, 줄, 이유, 확인 방법), 참고 사항으로 나눠 보여 줘요.
+- 읽기만 해요: 검사하는 폴더의 명령을 실행하지 않고, 파일을 고치거나 지우지 않고, 인터넷으로 아무것도 보내지 않아요.
+- 한계: 읽기만 하는 검사라서 교묘하게 숨긴 동작은 놓칠 수 있어요. "안전하다"고 말하지 않고 "큰 신호는 없어요"라고 말해요.
+
+## License
+
+MIT (see LICENSE).

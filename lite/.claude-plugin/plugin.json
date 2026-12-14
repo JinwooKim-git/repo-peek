@@ -1,12 +1,10 @@
 {
   "name": "repo-peek-lite",
   "displayName": "repo-peek lite",
-  "version": "0.1.0",
-  "description": "Before you open or use someone else's repository, skill, or plugin, Claude reads its files and lists what would run automatically and any risky signals, in plain words (Korean or English). Read-only: it never runs what it checks.",
+  "version": "0.1.1",
+  "description": "Check someone else's repository, skill, or plugin before you open or use it. Claude reads the files and explains, in plain words and in your language, what would run automatically and which lines look risky. Read-only: it never runs, changes, or sends anything.",
   "author": { "name": "JinwooKim-git" },
-  "homepage": "https://github.com/JinwooKim-git/repo-peek",
-  "repository": "https://github.com/JinwooKim-git/repo-peek",
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
-  "keywords": ["security", "skills", "plugins", "review", "korean"]
+  "keywords": ["security", "safety", "skills", "plugins", "review", "beginner-friendly", "korean"]
 }

@@ -105,7 +105,7 @@ RULE_KEYWORDS = {
     "mcp-server": "`.mcp.json`", "mcp-npx": "package launcher", "mcp-remote": "remote address",
     "lsp-server": "`lspServers`", "plugin-bin": "`bin/`", "skill": "`SKILL.md`", "skill-hooks": "front matter `hooks`",
     "skill-allowed-tools": "`allowed-tools`", "skill-shell": "exclamation mark",
-    "npm-install-script": "postinstall", "external-url": "Outside addresses",
+    "npm-install-script": "JavaScript package manifest", "external-url": "Outside addresses",
 }
 
 
@@ -129,7 +129,16 @@ class LiteTextTest(unittest.TestCase):
         "pipe to shell": re.compile(r"\|\s*(?:ba|z)?sh\b"),
         "long encoded text": re.compile(r"[A-Za-z0-9+/=]{60,}"),
         "home path": re.compile(r"~/"),
+        # 플러그인 목록 자동 심사가 '명령어·웹 주소가 있는 파일'로 거절해서(2026-12) 말로만 적어요
+        "web address": re.compile(r"https?://|www\.", re.I),
+        "slash command": re.compile(r"(?:^|[\s`(])/[a-z][a-z0-9-]*(?::[a-z0-9-]+)?\b(?![./])", re.M),
+        "package tool": re.compile(r"\b(npx|uvx|npm|pnpm|yarn|pip|pipx|brew|rustup|package\.json)\b"),
     }
+
+    def test_manifest_has_no_links(self):
+        m = json.loads(read(os.path.join(LITE, ".claude-plugin", "plugin.json")))
+        for key in ("homepage", "repository"):
+            self.assertNotIn(key, m)
 
     def test_no_literal_risky_text(self):
         for p in text_files():
