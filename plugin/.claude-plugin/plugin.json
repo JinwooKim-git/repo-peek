@@ -1,7 +1,7 @@
 {
   "name": "repo-peek",
   "displayName": "repo-peek",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Before you open a cloned or downloaded repository, skill, or plugin in Claude Code, shows what would run automatically and which lines look risky, in plain words (English or Korean). Read-only and offline.",
   "author": { "name": "JinwooKim-git" },
   "homepage": "https://github.com/JinwooKim-git/repo-peek",

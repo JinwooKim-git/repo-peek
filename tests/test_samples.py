@@ -36,6 +36,9 @@ class SampleTest(unittest.TestCase):
     def test_bad_plugin(self):
         self.check("bad-plugin")
 
+    def test_bad_ai_guide(self):
+        self.check("bad-ai-guide")
+
     def test_try_me(self):
         self.check("try-me")
 

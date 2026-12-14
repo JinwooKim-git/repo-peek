@@ -1,11 +1,12 @@
 # repo-peek (Claude Code plugin)
 
-Before you open a cloned or downloaded repository, skill, or plugin in Claude Code, repo-peek tells you **what would run automatically** (hooks, MCP servers, plugin hooks, shell commands that run the moment a skill loads) and **which lines look risky**, in plain words. It only reads files, never connects to the internet, and uses nothing but the Python standard library.
+Before you open a cloned or downloaded repository, skill, or plugin in Claude Code, repo-peek tells you **what would run automatically** (hooks, MCP servers, plugin hooks, shell commands that run the moment a skill loads) and **which lines look risky**, in plain words. It only reads files, never connects to the internet, and uses nothing but the Python standard library (plus `pypdf` for PDF text, if you have it).
 
 - Right after Claude runs `git clone`, it scans the new folder and tells you.
 - When a new session starts, it quickly scans that folder.
 - Use the `/repo-peek:check <folder>` skill to check whenever you like.
 - Needs Python 3.8 or newer. On Windows it looks for `python3`, then `python`, then `py`.
+- Optional: with the `pypdf` package installed, it also reads the text of PDF files (AI setup guides are often shared as PDFs).
 - Language: English or Korean. It follows `REPO_PEEK_LANG` (en or ko) if set, otherwise your computer's language setting (Korean computers get Korean, everything else English).
 
 ## What it runs, reads, writes, and sends
