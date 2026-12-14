@@ -1,30 +1,33 @@
-"""명령어로 실행하는 입구.
+"""Command-line entry point.
 
-사용법:
-    python3 peek.py <검사할 폴더> [--out 보고서.md] [--json] [--no-info] [--quick] [--lang en]
+Usage:
+    python3 peek.py <folder> [--out report.md] [--json] [--no-info] [--quick] [--lang en|ko]
 
-끝날 때 돌려주는 번호(exit code): 위험이 있으면 2, 주의만 있으면 1, 없으면 0. 폴더가 없으면 3.
+Exit code: 2 if there is a danger item, 1 if only cautions, 0 otherwise, 3 if the folder is missing.
 """
 import argparse
 import json
 import os
 import sys
 
-from . import __version__, report, rules, scanner
+from . import __version__, lang, report, rules, scanner
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="repo-peek",
-                                description="Claude Code로 열기 전에 저장소의 위험 신호를 한국어로 알려 줘요. (파일을 읽기만 해요)")
-    p.add_argument("folder", help="검사할 폴더")
-    p.add_argument("--out", help="보고서를 이 파일로도 저장해요 (예: 보고서.md)")
-    p.add_argument("--json", action="store_true", help="결과를 JSON으로 출력해요 (다른 프로그램용)")
-    p.add_argument("--no-info", action="store_true", help="'참고' 항목은 빼고 보여 줘요")
-    p.add_argument("--quick", action="store_true", help="설정·스킬·훅 관련 파일만 빠르게 봐요")
-    p.add_argument("--lang", choices=["ko", "en"], default=os.environ.get("REPO_PEEK_LANG", "ko"),
-                   help="보고서 언어 (기본 ko). English report: --lang en")
+                                description="Shows the risky signals in a repository before you open it in Claude Code, "
+                                            "in plain words. Read-only: it never runs what it checks.")
+    p.add_argument("folder", help="folder to check")
+    p.add_argument("--out", help="also save the report to this file (for example report.md)")
+    p.add_argument("--json", action="store_true", help="print the result as JSON (for other programs)")
+    p.add_argument("--no-info", action="store_true", help="hide 'note' items")
+    p.add_argument("--quick", action="store_true", help="look only at settings, skill, and hook files")
+    p.add_argument("--lang", choices=list(lang.SUPPORTED), default=None,
+                   help="report language: en or ko (default: REPO_PEEK_LANG, else your computer's language, "
+                        "else English). 한국어 보고서: --lang ko")
     p.add_argument("--version", action="version", version=f"repo-peek {__version__}")
     args = p.parse_args(argv)
+    args.lang = args.lang or lang.detect()
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

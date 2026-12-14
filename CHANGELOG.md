@@ -1,10 +1,19 @@
-# 바뀐 점
+# Changelog
+
+Entries from 0.3.0 on are in English. Older entries are kept in Korean, as written at the time.
+
+## repo-peek 0.3.0 (2026-12-14)
+- English first: the front-page README, `plugin/README.md`, the `check` skill, `plugin.json`, `marketplace.json`, `samples/README.md`, and the command-line help are now in English. The full Korean README moved to `README.ko.md`
+- Report language is picked automatically: `--lang`, then `REPO_PEEK_LANG`, then the computer's language setting (Korean gets Korean, everything else English). Before this, Korean was always the default
+- The `check` skill passes `--lang` to match the user's language and explains terms for non-developers
+- English hook notes ask Claude to explain the result in the user's language
+- Tests for language detection (81 tests)
 
 ## repo-peek-lite 0.1.1 (2026-12-14)
-- 플러그인 목록 자동 심사 거절("명령어·웹 주소가 있는 파일") 대응: lite 안의 웹 주소, 설치 명령, 슬래시 명령, 패키지 도구 이름을 모두 설명 문장으로 바꿈. plugin.json의 `homepage`·`repository` 삭제
-- 영어 우선: README를 영어 본문 + 한국어 안내로 다시 씀, plugin.json 설명 다듬음
-- 스킬: 사용자가 쓴 언어로 답하고, 개발자가 아닌 사람 눈높이로 용어를 풀어 설명하라는 규칙을 모든 언어에 적용
-- 시험: lite 글에 웹 주소·슬래시 명령·패키지 도구 이름이 다시 들어가면 실패하도록 추가
+- Fix for the plugin directory's automatic review, which rejected "files with commands or web addresses": web addresses, install commands, slash commands, and package tool names in `lite/` were rewritten as plain sentences, and `homepage`/`repository` were removed from `plugin.json`
+- English first: README rewritten as English with a short Korean section; `plugin.json` description polished
+- Skill: answer in the user's language and explain terms for non-developers, in every language
+- Tests fail if web addresses, slash commands, or package tool names come back into `lite/`
 
 ## repo-peek-lite 0.1.0 (2026-12-06)
 - 새 스킬판 `lite/`: 파이썬·훅 없이 Claude가 안내문대로 폴더를 읽고 자동 실행과 위험 신호를 알려 줌. Claude 플러그인 목록 규칙(검증되지 않은 조직은 Markdown·JSON·이미지만)에 맞춤

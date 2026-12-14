@@ -49,7 +49,7 @@ class CloneParseTest(unittest.TestCase):
 
 
 def run_hook(script, payload, data_dir):
-    env = dict(os.environ, CLAUDE_PLUGIN_DATA=data_dir)
+    env = dict(os.environ, CLAUDE_PLUGIN_DATA=data_dir, REPO_PEEK_LANG="ko")
     p = subprocess.run([sys.executable, os.path.join(PLUGIN, "hooks", script)], input=json.dumps(payload),
                        capture_output=True, text=True, env=env, timeout=60)
     return p.returncode, p.stdout, p.stderr
@@ -109,7 +109,7 @@ class HookRunTest(unittest.TestCase):
         self.assertEqual((code, out), (0, ""), err)
 
     def test_broken_input_never_blocks(self):
-        env = dict(os.environ, CLAUDE_PLUGIN_DATA=self.data)
+        env = dict(os.environ, CLAUDE_PLUGIN_DATA=self.data, REPO_PEEK_LANG="ko")
         p = subprocess.run([sys.executable, os.path.join(PLUGIN, "hooks", "after_bash.py")], input="not json",
                            capture_output=True, text=True, env=env)
         self.assertEqual(p.returncode, 0)
@@ -144,7 +144,7 @@ class LauncherTest(unittest.TestCase):
         shutil.rmtree(self.data)
 
     def run_launcher(self, script="on_start.py"):
-        env = dict(os.environ, PATH=self.bin, CLAUDE_PLUGIN_DATA=self.data)
+        env = dict(os.environ, PATH=self.bin, CLAUDE_PLUGIN_DATA=self.data, REPO_PEEK_LANG="ko")
         sh = shutil.which("sh")
         return subprocess.run([sh, os.path.join(PLUGIN, "hooks", "run.sh"), script], input=self.payload,
                               capture_output=True, text=True, env=env, timeout=60)

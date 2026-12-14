@@ -1,4 +1,4 @@
-"""--lang en (영어 보고서) 시험: 번역이 빠진 곳이 없는지, 한국어 기본 출력은 그대로인지."""
+"""Report language tests: English text is complete, Korean output is unchanged, and the language is picked automatically."""
 import json
 import os
 import re
@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from repo_peek import en, report, rules, scanner
+from repo_peek import en, lang, report, rules, scanner
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.join(HERE, "..", "plugin")
@@ -59,6 +59,33 @@ class EnglishTest(unittest.TestCase):
                            capture_output=True, text=True, env=env, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(json.loads(p.stdout)["systemMessage"].startswith("[repo-peek] This folder"))
+
+
+class DetectTest(unittest.TestCase):
+    def test_env_override_wins(self):
+        self.assertEqual(lang.detect({"REPO_PEEK_LANG": "ko", "LANG": "en_US.UTF-8"}), "ko")
+        self.assertEqual(lang.detect({"REPO_PEEK_LANG": "en", "LANG": "ko_KR.UTF-8"}), "en")
+
+    def test_locale_variables(self):
+        self.assertEqual(lang.detect({"LANG": "ko_KR.UTF-8"}), "ko")
+        self.assertEqual(lang.detect({"LC_ALL": "en_US.UTF-8", "LANG": "ko_KR.UTF-8"}), "en")
+        self.assertEqual(lang.detect({"LANG": "fr_FR.UTF-8"}), "en")
+
+    def test_system_locale_fallback(self):
+        self.assertEqual(lang.detect({}, system_locale="Korean_Korea"), "ko")
+        self.assertEqual(lang.detect({}, system_locale="ko_KR"), "ko")
+        self.assertEqual(lang.detect({}, system_locale="de_DE"), "en")
+        self.assertEqual(lang.detect({}, system_locale=""), "en")
+
+    def test_cli_follows_detected_language(self):
+        env = dict(os.environ, REPO_PEEK_LANG="", LC_ALL="", LC_MESSAGES="", LANGUAGE="", LANG="en_US.UTF-8")
+        p = subprocess.run([sys.executable, os.path.join(PLUGIN, "peek.py"), os.path.join(SAMPLES, "bad-hooks")],
+                           capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
+        self.assertIsNone(HANGUL.search(p.stdout.split("Content:")[0]), p.stdout[:300])
+        env["LANG"] = "ko_KR.UTF-8"
+        p = subprocess.run([sys.executable, os.path.join(PLUGIN, "peek.py"), os.path.join(SAMPLES, "bad-hooks")],
+                           capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
+        self.assertIn("한 줄 판단", p.stdout)
 
 
 if __name__ == "__main__":

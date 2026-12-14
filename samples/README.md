@@ -1,8 +1,10 @@
-# 시험용 가짜 샘플
+# Fake samples for testing
 
-이 폴더의 저장소들은 repo-peek가 위험 신호를 제대로 찾는지 시험하려고 만든 **가짜**예요.
+The repositories in this folder are **fake**. They exist to test that repo-peek finds risky signals correctly.
 
-- 모든 주소는 존재하지 않는 `example.invalid`라서 어디에도 연결되지 않아요.
-- 스크립트는 첫 줄에서 바로 끝나도록(`exit 0`) 만들어 두었어요.
-- 그래도 **이 폴더들 안에서 Claude Code를 켜거나, 플러그인으로 설치하지 마세요.**
-- 예외: `try-me` 폴더는 `echo` 한 줄짜리 훅만 있어서 열어 봐도 괜찮아요. 세션 시작 알림을 직접 확인할 때 쓰세요.
+- Every address is the non-existent `example.invalid`, so nothing connects anywhere.
+- Scripts are written to exit on their first line (`exit 0`).
+- Even so, **do not start Claude Code inside these folders, and do not install them as plugins.**
+- Exception: the `try-me` folder has only a one-line `echo` hook, so it is fine to open. Use it to see the session-start notice for yourself.
+
+(한국어: 이 폴더의 저장소는 시험용 가짜예요. `try-me`만 열어 봐도 괜찮고, 나머지는 Claude Code로 열거나 설치하지 마세요.)

@@ -49,7 +49,7 @@ def main():
                 f"They may already have run, so check the report: {path}")
         claude = ("repo-peek scanned this folder's auto-run settings (read-only).\n" + top
                   + f"\nFull report: {path}\n"
-                  "When you answer the user's first request, briefly tell them about this first, in plain language. "
+                  "When you answer the user's first request, briefly tell them about this first, in plain language and in the user's language. "
                   "Mention that these settings may already have run when the session started.")
     else:
         user = (f"[repo-peek] 이 폴더에 자동 실행 설정이 있어요: 위험 {c['위험']} · 주의 {c['주의']}. "

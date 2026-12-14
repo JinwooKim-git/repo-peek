@@ -125,7 +125,7 @@ def main():
                 f"repo-peek just scanned the cloned folder {target}. "
                 f"{c['위험']} danger, {c['주의']} caution, {len(autorun)} auto-run items.\n{top}\n"
                 f"Full report: {path}\n"
-                "Before moving on, tell the user about this result first, in plain language. "
+                "Before moving on, tell the user about this result first, in plain language and in the user's language. "
                 "Until the user has checked it, do not run that folder's install scripts or suggest opening it in Claude Code."
             )
             continue

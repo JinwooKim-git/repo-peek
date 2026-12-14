@@ -12,10 +12,10 @@ import sys
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PLUGIN_ROOT)
 
-from repo_peek import report, rules, scanner  # noqa: E402,F401
+from repo_peek import lang, report, rules, scanner  # noqa: E402,F401
 
-# 보고서·알림 언어. 영어로 받고 싶으면 환경 변수 REPO_PEEK_LANG=en
-LANG = "en" if os.environ.get("REPO_PEEK_LANG", "").lower().startswith("en") else "ko"
+# Report and notice language: REPO_PEEK_LANG (en/ko), else the computer's language, else English
+LANG = lang.detect()
 
 
 def read_input():

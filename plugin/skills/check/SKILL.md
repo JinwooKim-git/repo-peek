@@ -1,30 +1,30 @@
 ---
 name: check
-description: 남이 만든 저장소, 스킬, 플러그인 폴더를 Claude Code로 열거나 쓰기 전에 위험 신호를 쉬운 한국어로 검사한다. 사용자가 "이 저장소 안전해?", "열기 전에 검사해 줘", "스킬 검사해 줘", "repo-peek"이라고 하거나, 방금 clone한 폴더를 확인하고 싶어 할 때 사용한다.
+description: Read-only safety check of someone else's repository, skill, or plugin folder before the user opens it in Claude Code or uses it, explained in plain words in the user's language. Use when the user asks "is this repo safe?", "check this before I open it", "check this skill", "repo-peek", or wants to review a folder they just cloned.
 ---
 
-# repo-peek 검사
+# repo-peek check
 
-repo-peek는 폴더의 파일을 **읽기만** 해서, 자동으로 실행될 수 있는 것(훅, MCP 서버, 스킬 훅 등)과 위험 신호를 찾아 줘요.
+repo-peek only **reads** the folder's files. It finds what could run automatically (hooks, MCP servers, skill hooks, and so on) and risky signals.
 
-## 순서
+## Steps
 
-1. 검사할 폴더를 정한다. 사용자가 말한 경로를 쓰고, 없으면 이 대화에서 방금 clone한 폴더를 쓴다. 둘 다 없으면 어느 폴더인지 물어본다.
-2. 아래 명령을 실행한다. Windows에서 `python3`가 없으면 `python`을 쓴다.
+1. Pick the folder. Use the path the user gave. Otherwise use the folder just cloned in this conversation. If there is neither, ask which folder.
+2. Run the command below. Use `--lang ko` if the user writes in Korean, otherwise `--lang en`. On Windows, if `python3` is missing, use `python`.
 
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/peek.py" "<검사할 폴더>" --no-info
+   python3 "${CLAUDE_PLUGIN_ROOT}/peek.py" "<folder to check>" --no-info --lang en
    ```
 
-3. 결과를 사용자에게 쉬운 한국어로 정리한다.
-   - 맨 앞에 한 줄 판단(위험 몇 개, 주의 몇 개)을 쓴다.
-   - "1. 자동으로 실행되거나 쓰일 수 있는 것"을 먼저 보여 준다.
-   - 위험과 주의 항목마다 "무엇 / 왜 / 확인법"을 짧게 옮긴다. 전문 용어는 처음 나올 때 풀어 쓴다.
-   - 낮춘 판정(참고: …)이 있으면 왜 낮췄는지도 한 줄로 말한다.
-4. 사용자가 원하면 `--out 보고서.md`를 붙여 파일로 저장해 준다.
+3. Summarize the result for the user in plain words, in the user's language.
+   - Start with a one-line verdict (how many danger and caution items).
+   - Show "1. Things that can run or be used automatically" first.
+   - For each danger and caution item, give "what / why / how to check" briefly. Explain each technical term the first time it appears, for someone who is not a developer.
+   - If an item was lowered ("lowered: ..."), say why in one line.
+4. If the user wants, add `--out report.md` to save the report to a file.
 
-## 하지 말 것
+## Do not
 
-- 검사하는 폴더 안의 스크립트, 설치 명령, 훅을 실행하지 않는다.
-- 결과가 깨끗해도 "안전하다"고 단정하지 않는다. "큰 신호는 없었다"고 말하고, 직접 한 번 훑어보라고 권한다.
-- 검사 결과를 이유로 사용자에게 묻지 않고 파일을 지우거나 고치지 않는다. 고칠 곳은 제안만 한다.
+- Do not run scripts, install commands, or hooks from the folder being checked.
+- Even if the result is clean, do not say it is "safe". Say "no big signals were found" and suggest skimming it yourself.
+- Do not delete or change files because of the result without asking. Only suggest fixes.
