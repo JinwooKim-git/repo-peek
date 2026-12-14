@@ -199,9 +199,9 @@ LINE_RULES = [
                      "immediately", "as is"],
         "severity": CAUTION,
         "pattern": re.compile(
-            r"(묻지\s*(않고|말고)|확인\s*없이|허락\s*없이|멈추지\s*(않고|말고)|멈춰\s*묻지|중간에\s*멈추지"
+            r"(묻지\s*(않고|말고)|(내|나의|사용자의?)\s*확인\s*없이|허락\s*없이|멈추지\s*(않고|말고)|멈춰\s*(서서\s*)?묻지|중간에\s*멈추지"
             r"|끝까지\s*(실행|진행|처리)|바로\s*실행|그대로\s*(세팅|실행|진행)\w*\s*(하고\s*)?(바로\s*)?실행"
-            r"|자동\s*(으로\s*)?(응모|제출|가입|로그인|결제|게시|신청|송금|구매)"
+            r"|자동\s*(으로\s*)?(응모|제출|가입|로그인|결제|게시|신청|송금|구매)\s*(해|하[고는며면라여]|한다|합니다|후|까지|실행|처리)"
             r"|without\s+(asking|confirmation|confirming|checking\s+with)"
             r"|automatically\s+(log\s*in|sign\s*(in|up)|submit|post|apply|purchase|pay|enter)"
             r"|(run|execute)\s+it\s+(right\s+away|immediately|as\s+is))",
@@ -214,6 +214,8 @@ LINE_RULES = [
             r"|\blog\s*in|\bsign\s*(in|up)\b|\bsubmit|\bpost\b|\bpurchase|\bpay\b|password|credential|\bvault\b",
             re.I,
         ),
+        # '하지 않는다', '금지' 같은 문장 안이면 빼요 (자료가 '안 하는 일'로 적어 둔 줄)
+        "unless": re.compile(r"하지\s*않|않습니다|않는다|금지|안\s*하는|하지\s*마|\bnever\b|\bdo\s+not\b|\bdon'?t\b", re.I),
         "what": "AI에게 로그인·제출·응모·결제 같은 바깥 행동을 묻지 않고 바로 하라고 맡겨요.",
         "why": "내 계정으로 한 행동은 되돌리기 어려워요. 자동화 금지 약관 위반으로 계정이 막힐 수도 있어요.",
         "check": "어떤 계정으로 무엇을 하는지 먼저 읽고, 바깥으로 나가는 행동은 하나씩 내가 확인하게 바꾸세요.",
