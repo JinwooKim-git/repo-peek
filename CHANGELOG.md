@@ -14,6 +14,7 @@ Entries from 0.3.0 on are in English. Older entries are kept in Korean, as writt
 - English first: README rewritten as English with a short Korean section; `plugin.json` description polished
 - Skill: answer in the user's language and explain terms for non-developers, in every language
 - Tests fail if web addresses, slash commands, or package tool names come back into `lite/`
+- Second pass after the directory's detailed reasons: the skill now describes settings files, agent files, hook events, setting names, and environment value names in words instead of naming them, and avoids the words install and download. Tests check all of these
 
 ## repo-peek-lite 0.1.0 (2026-12-06)
 - 새 스킬판 `lite/`: 파이썬·훅 없이 Claude가 안내문대로 폴더를 읽고 자동 실행과 위험 신호를 알려 줌. Claude 플러그인 목록 규칙(검증되지 않은 조직은 Markdown·JSON·이미지만)에 맞춤

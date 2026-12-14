@@ -95,17 +95,19 @@ class LiteLayoutTest(unittest.TestCase):
 
 # 파이썬 검사기의 규칙마다, 스킬판 안내문에서 그 내용을 다루는 말
 RULE_KEYWORDS = {
-    "download-exec": "Download and run", "upload-file": "Upload a file", "reverse-shell": "Remote shell",
+    "download-exec": "Fetch and run", "upload-file": "Upload a file", "reverse-shell": "Remote shell",
     "secret-file": "Secret files", "secret-env-send": "Secret values sent out", "base64-exec": "Hidden commands",
     "destructive": "Large deletes", "prompt-injection": "Hidden orders for the AI", "outside-import": "to pull in a file",
-    "long-base64": "Long encoded text", "hidden-unicode": "Invisible characters", "autorun-hook": "`hooks`",
-    "autorun-command-setting": "`apiKeyHelper`", "monitor": "`monitors`", "api-redirect": "base URL or proxy",
-    "env-exec": "NODE_OPTIONS", "permission-bypass": "`defaultMode`", "permission-wide": "allow rules",
-    "mcp-auto-approve": "`enableAllProjectMcpServers`", "marketplace-suggest": "`extraKnownMarketplaces`",
-    "mcp-server": "`.mcp.json`", "mcp-npx": "package launcher", "mcp-remote": "remote address",
-    "lsp-server": "`lspServers`", "plugin-bin": "`bin/`", "skill": "`SKILL.md`", "skill-hooks": "front matter `hooks`",
-    "skill-allowed-tools": "`allowed-tools`", "skill-shell": "exclamation mark",
-    "npm-install-script": "JavaScript package manifest", "external-url": "Outside addresses",
+    "long-base64": "Long encoded text", "hidden-unicode": "Invisible characters",
+    "autorun-hook": "hooks: commands tied to events", "autorun-command-setting": "the API key helper",
+    "monitor": "monitors", "api-redirect": "base URL or proxy", "env-exec": "load extra code into every program",
+    "permission-bypass": "default mode that bypasses", "permission-wide": "allow rules",
+    "mcp-auto-approve": "approve all project MCP servers", "marketplace-suggest": "Extra plugin marketplaces",
+    "mcp-server": "project MCP server list", "mcp-npx": "package launcher", "mcp-remote": "remote address",
+    "lsp-server": "language servers", "plugin-bin": "bin folder", "skill": "Skill instruction files",
+    "skill-hooks": "hooks in the front matter", "skill-allowed-tools": "list of allowed tools",
+    "skill-shell": "exclamation mark", "npm-install-script": "JavaScript package manifest",
+    "external-url": "Outside addresses",
 }
 
 
@@ -132,7 +134,20 @@ class LiteTextTest(unittest.TestCase):
         # 플러그인 목록 자동 심사가 '명령어·웹 주소가 있는 파일'로 거절해서(2026-12) 말로만 적어요
         "web address": re.compile(r"https?://|www\.", re.I),
         "slash command": re.compile(r"(?:^|[\s`(])/[a-z][a-z0-9-]*(?::[a-z0-9-]+)?\b(?![./])", re.M),
-        "package tool": re.compile(r"\b(npx|uvx|npm|pnpm|yarn|pip|pipx|brew|rustup|package\.json)\b"),
+        "package tool": re.compile(r"\b(npx|uvx|npm|pnpm|yarn|pip|pipx|brew|rustup)\b"),
+        # 심사 상세 사유(2026-12-14): 단어로 걸러서, 설정·에이전트 파일 이름, 훅 이름, 옵션도 말로만 적어요
+        "install or download word": re.compile(r"install|download", re.I),
+        "settings or agent file name": re.compile(
+            r"[\w.-]+\.json\b|\bCLAUDE(\.local)?\.md|\bAGENTS\.md|\bSKILL\.md|\.env\b|credentials", re.I),
+        "hook event name": re.compile(
+            r"SessionStart|SessionEnd|UserPromptSubmit|PreToolUse|PostToolUse|SubagentStop|PreCompact|Notification\b"),
+        "setting or variable name": re.compile(
+            r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\b(apiKeyHelper|statusLine|defaultMode|allowed-tools|"
+            r"enableAllProjectMcpServers|enabledMcpjsonServers|extraKnownMarketplaces|mcpServers|lspServers)\b"),
+        "command-line option": re.compile(r"(?<![\w-])--[a-zA-Z][\w-]*"),
+        "template or character code": re.compile(r"\$\{|\$[A-Za-z_]|&#\w+;|&[a-z]+;"),
+        "address-like code": re.compile(r"\b(window|document|location)\.[a-z]", re.I),
+        "bare link": re.compile(r"<[a-z]+:[^>]*>|\]\([^)]*\s[^)]*\)"),
     }
 
     def test_manifest_has_no_links(self):
