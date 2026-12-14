@@ -150,6 +150,12 @@ class LiteTextTest(unittest.TestCase):
         "bare link": re.compile(r"<[a-z]+:[^>]*>|\]\([^)]*\s[^)]*\)"),
     }
 
+    def test_readme_has_no_setup_steps(self):
+        # 2026-12-14 심사: README.md (install)로 거절. 설치·추가 안내는 플러그인 목록이 대신 보여 줘요
+        text = read(os.path.join(LITE, "README.md"))
+        m = re.search(r"install|setup|set up|getting it|add(ing)? it|설치|추가", text, re.I)
+        self.assertIsNone(m, m and m.group(0))
+
     def test_manifest_has_no_links(self):
         m = json.loads(read(os.path.join(LITE, ".claude-plugin", "plugin.json")))
         for key in ("homepage", "repository"):
