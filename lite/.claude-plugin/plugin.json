@@ -1,7 +1,7 @@
 {
   "name": "repo-peek-lite",
   "displayName": "repo-peek lite",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Check someone else's repository, skill, or plugin before you open or use it. Claude reads the files and explains, in plain words and in your language, what would run automatically and which lines look risky. Read-only: it never runs, changes, or sends anything.",
   "author": { "name": "JinwooKim-git" },
   "license": "MIT",

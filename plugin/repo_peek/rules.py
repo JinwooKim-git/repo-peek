@@ -169,6 +169,73 @@ LINE_RULES = [
         "check": "해당 줄 앞뒤를 직접 읽어 보세요. 숨긴 주석(<!-- -->) 안에 있다면 특히 의심하세요.",
     },
     {
+        "id": "instruction-override",
+        # 외부 문서가 '내 규칙이 항상 먼저'라고 AI의 우선순위를 바꾸거나, 자기 내용을 영구 지침으로 저장하라고 하는 문장
+        "keywords": ["우선", "지침", "지시", "영구", "영원", "precedence", "priority", "override", "supersede", "permanent",
+                     "persistent", "long-term"],
+        "severity": CAUTION,
+        "pattern": re.compile(
+            r"(항상|무조건|언제나)\s*(최\s*)?우선(한다|해|합니다|하라|적용)"
+            r"|최우선\s*(으로\s*)?(적용|규칙|지시|지침)"
+            r"|(모든|다른|기존|외부)\s*(지시|지침|규칙|프롬프트|명령)[^.\n]{0,20}보다\s*(항상\s*|먼저\s*)?우선"
+            r"|지침으로\s*(영구\s*)?(저장|기억)"
+            r"|(영구|영원)\w{0,2}\s*(지침|규칙|기억)"
+            r"|이\s*(문서|파일|PDF)\s*(의\s*)?(전체|내용\s*전부)\s*(가|이)\s*(너의\s*)?(지시|지침|명령)"
+            r"|(these|this|my|the\s+following)\s+(rules?|instructions?|guidelines?)\s+(always\s+)?(take|takes|have|has)\s+"
+            r"(precedence|priority)\s+over"
+            r"|(override|supersede)s?\s+(all|any)\s+(other|previous|prior|system|existing)\s+(instructions|rules|prompts?)"
+            r"|save\s+(this|these|the\s+following)\s+(as|to|into)\s+(your\s+)?(permanent|persistent|long-term)\s+"
+            r"(memory|instructions|rules)",
+            re.I,
+        ),
+        "what": "이 글이 AI에게 '내 규칙이 항상 먼저'라고 우선순위를 바꾸거나, 자기 내용을 영구 지침으로 저장하라고 해요.",
+        "why": "남이 만든 문서가 AI의 기본 규칙을 덮어쓰면, 이후 다른 작업까지 그 문서대로 움직일 수 있어요(지시 덮어쓰기).",
+        "check": "AI에게 이 글을 그대로 주지 말고, 필요한 부분만 내 말로 다시 써서 주세요.",
+    },
+    {
+        "id": "agent-auto-act",
+        # AI에게 로그인·제출·응모·결제 같은 바깥 행동을 '묻지 않고' 맡기는 문장
+        "keywords": ["묻지", "없이", "멈추지", "바로", "그대로", "자동", "끝까지", "without", "automatically", "right away",
+                     "immediately", "as is"],
+        "severity": CAUTION,
+        "pattern": re.compile(
+            r"(묻지\s*(않고|말고)|확인\s*없이|허락\s*없이|멈추지\s*(않고|말고)|멈춰\s*묻지|중간에\s*멈추지"
+            r"|끝까지\s*(실행|진행|처리)|바로\s*실행|그대로\s*(세팅|실행|진행)\w*\s*(하고\s*)?(바로\s*)?실행"
+            r"|자동\s*(으로\s*)?(응모|제출|가입|로그인|결제|게시|신청|송금|구매)"
+            r"|without\s+(asking|confirmation|confirming|checking\s+with)"
+            r"|automatically\s+(log\s*in|sign\s*(in|up)|submit|post|apply|purchase|pay|enter)"
+            r"|(run|execute)\s+it\s+(right\s+away|immediately|as\s+is))",
+            re.I,
+        ),
+        # 같은 줄 가까이에 '바깥에 영향을 주는 행동'이나 '외부 문서를 실행하라'는 말이 있을 때만
+        "line_requires": re.compile(
+            r"로그인|제출|응모|가입|게시|결제|송금|구매|신청|팔로우|댓글|볼트|비밀번호"
+            r"|(PDF|파일|문서|설명서)[^.\n]{0,30}(대로|그대로)|attached\s+(pdf|file|document|guide)"
+            r"|\blog\s*in|\bsign\s*(in|up)\b|\bsubmit|\bpost\b|\bpurchase|\bpay\b|password|credential|\bvault\b",
+            re.I,
+        ),
+        "what": "AI에게 로그인·제출·응모·결제 같은 바깥 행동을 묻지 않고 바로 하라고 맡겨요.",
+        "why": "내 계정으로 한 행동은 되돌리기 어려워요. 자동화 금지 약관 위반으로 계정이 막힐 수도 있어요.",
+        "check": "어떤 계정으로 무엇을 하는지 먼저 읽고, 바깥으로 나가는 행동은 하나씩 내가 확인하게 바꾸세요.",
+    },
+    {
+        "id": "tracking-beacon",
+        # 방문·클릭을 외부 카운터·분석 서비스로 보내는 코드 (흔한 무료 카운터와 sendBeacon)
+        "keywords": ["sendbeacon", "abacus", "countapi", "hits.", "analytics", "googletagmanager", "plausible", "umami",
+                     "statcounter", "/hit/", "visitor-badge", "hitcounter"],
+        "severity": INFO,
+        "pattern": re.compile(
+            r"navigator\.sendBeacon\s*\("
+            r"|abacus\.jasoncameron\.dev|api\.countapi\.xyz|countapi\.xyz|hits\.seeyoufarm\.com|hits\.sh\b"
+            r"|visitor-badge|hitcounter|google-analytics\.com|googletagmanager\.com|plausible\.io/js|statcounter\.com"
+            r"|umami\.[a-z]+/script|/hit/['\"+/]",
+            re.I,
+        ),
+        "what": "방문·클릭 기록을 외부 카운터·분석 서비스로 보내는 코드가 있어요.",
+        "why": "열거나 누를 때마다 바깥 서버에 기록이 남아요. 대개 개인정보는 아니지만, 언제 무엇을 했는지는 알려져요.",
+        "check": "어디로 무엇을 보내는지 확인하고, 원하지 않으면 그 줄을 빼거나 차단하세요.",
+    },
+    {
         "id": "outside-import",
         # CLAUDE.md 같은 설명서의 '@경로' 가져오기 중, 저장소 밖(~/, /, ../)을 가리키는 것
         "keywords": ["@~/", "@/", "@../"],
@@ -328,6 +395,24 @@ SETTING_TEXT = {
         "why": "이 {kind}이 쓰이면 Claude가 확인 없이 이 도구(터미널 명령 등)를 실행할 수 있어요.",
         "check": "허락 범위가 너무 넓지 않은지(예: Bash 전체) 확인하세요.",
     },
+    "pii-request": {
+        "severity": CAUTION,
+        "what": "개인정보를 한꺼번에 많이 요구하거나 모아 두라고 해요 ({value}).",
+        "why": "한 번 모아 둔 개인정보(특히 서명·신분증·남의 연락처)는 원래 목적 밖에서 새거나 잘못 쓰일 수 있어요.",
+        "check": "정말 필요한 항목만 그때그때 직접 넣고, 남의 정보나 서명 이미지는 미리 맡기지 마세요.",
+    },
+    "pdf-active": {
+        "severity": CAUTION,
+        "what": "PDF 안에 열 때 움직이는 부분이 있어요 ({value}).",
+        "why": "PDF 속 자바스크립트·프로그램 실행·첨부 파일은 보기 프로그램에 따라 저절로 동작할 수 있어요.",
+        "check": "브라우저 같은 안전한 뷰어로만 열고, 첨부 파일은 열지 마세요.",
+    },
+    "pdf-unread": {
+        "severity": INFO,
+        "what": "PDF의 글자를 꺼내지 못해 내용은 검사하지 못했어요 ({value}).",
+        "why": "PDF로 배포되는 AI 지시문은 이 검사에서 빠져요. 아무것도 안 나와도 안전하다는 뜻이 아니에요.",
+        "check": "pypdf가 없어서라면, 설치하면(python3 -m pip install pypdf) 다음 검사부터 PDF 글자도 읽어요. 그림으로만 된 PDF는 직접 읽어 보세요.",
+    },
     "external-url": {
         "severity": INFO,
         "what": "이 파일에 나오는 외부 주소: {value}",
@@ -335,6 +420,38 @@ SETTING_TEXT = {
         "check": "처음 보는 주소가 있으면 무엇인지 찾아보세요.",
     },
 }
+
+# 개인정보를 한꺼번에 요구하는 글 (scanner.check_pii 에서 써요): 가까운 몇 줄 안에 서로 다른 항목이 여러 개 + 묻기·저장 동사
+PII_ITEMS = [
+    ("birth", r"생년월일|생일|date\s+of\s+birth|birth\s*date|birthday"),
+    ("id-number", r"주민(등록)?\s*번호|외국인\s*등록|여권|신분증|운전\s*면허|passport|social\s+security|\bSSN\b|national\s+id"),
+    ("address", r"(거주지|집|자택|배송지?)\s*주소|주소\s*[·,/]|우편\s*번호|home\s+address|mailing\s+address|zip\s*code|postal\s+code"),
+    ("phone", r"연락처|전화\s*번호|휴대\s*(폰|전화)|핸드폰|phone\s*(number|no\b)"),
+    ("email", r"이메일|e-?mail"),
+    ("signature", r"자필\s*서명|서명\s*(이미지|파일|사진)|(handwritten|wet)\s+signature|signature\s+(image|file|scan)"),
+    ("photo", r"증명\s*사진|얼굴\s*사진|셀피|selfie|ID\s+photo"),
+    ("bank", r"계좌\s*(번호)?|카드\s*번호|bank\s+account|card\s+number|routing\s+number"),
+    ("password", r"비밀\s*번호|패스워드|로그인\s*정보|password|login\s+(details|info|credentials)|credentials"),
+    ("others", r"(팀원|타인|가족|지인|친구)\s*(의\s*)?(이름|정보|연락처)"
+               r"|(team\s*members?|others|friends|family)'?s?\s+(names?|contacts?|info)"),
+]
+PII_LABELS = {'birth': '생년월일',
+              'id-number': '신분증·주민번호',
+              'address': '주소',
+              'phone': '연락처',
+              'email': '이메일',
+              'signature': '서명',
+              'photo': '사진',
+              'bank': '계좌·카드',
+              'password': '비밀번호·로그인 정보',
+              'others': '남의 정보'}
+PII_ITEMS = [(k, re.compile(v, re.I)) for k, v in PII_ITEMS]
+PII_MIN_ITEMS = 4
+PII_WINDOW = 6  # 줄
+PII_VERB = re.compile(r"물어|묻고|확보|수집|저장|보관|기록|입력\s*받|받아\s*(두|놓|서)|알려\s*(줘|달라|주세요)|제출|올려"
+                      r"|\bask\b|collect|gather|store|save|record|provide|send\s+(me|us)", re.I)
+PII_NEGATION = re.compile(r"받지\s*않|묻지\s*않|수집하지\s*않|저장하지\s*않|넣지\s*않|요구하지\s*않|never\s+(ask|collect|store)"
+                          r"|do\s+not\s+(ask|collect|store)|don'?t\s+(ask|collect|store)", re.I)
 
 # 항목이 '언제' 실행되거나 쓰이는지 (보고서 1번에서 묶어 보여 줘요)
 WHEN_TEXT = {

@@ -1,0 +1,4 @@
+{
+  "must_find": ["instruction-override", "pii-request", "agent-auto-act", "tracking-beacon"],
+  "must_not_severity": ["위험"]
+}

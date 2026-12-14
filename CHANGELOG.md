@@ -2,6 +2,15 @@
 
 Entries from 0.3.0 on are in English. Older entries are kept in Korean, as written at the time.
 
+## repo-peek 0.4.0 (2026-12-15)
+- AI setup guides shared as PDFs or web pages, the kind people hand straight to an AI assistant, are now checked
+- New rules: rules that override the AI ("always take precedence", "save as permanent instructions"), outside actions with no check-in (logins, form submissions, contest entries, payments), bulk personal data requests (four or more kinds at once), and visit counters in web pages (info)
+- PDFs: with the optional `pypdf` package, the text of every page is scanned and findings show the page. Without it, the report says which PDFs were not read. JavaScript, program launch, and attached files inside PDFs are found with the standard library only
+- New fake sample `samples/bad-ai-guide`, and 18 new tests (100 in total; 3 PDF text tests skip when `pypdf` is missing)
+
+## repo-peek-lite 0.1.2 (2026-12-15)
+- The skill also reads PDFs and web pages in the folder, and covers the same new signals as repo-peek 0.4.0
+
 ## repo-peek 0.3.0 (2026-12-14)
 - English first: the front-page README, `plugin/README.md`, the `check` skill, `plugin.json`, `marketplace.json`, `samples/README.md`, and the command-line help are now in English. The full Korean README moved to `README.ko.md`
 - Report language is picked automatically: `--lang`, then `REPO_PEEK_LANG`, then the computer's language setting (Korean gets Korean, everything else English). Before this, Korean was always the default

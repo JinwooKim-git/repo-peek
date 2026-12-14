@@ -7,7 +7,7 @@ import json
 import os
 import re
 
-from . import rules
+from . import pdf, rules
 
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".tox", ".mypy_cache", "dist", "build"}
 MAX_FILE_BYTES = 1_000_000
@@ -537,7 +537,7 @@ def check_lines(rel, text, out, kind, in_test):
                     note.append("Docker 컨테이너(격리된 가상 환경)를 만들 때 그 안에서만 실행돼요")
                 if rule["id"] == "secret-env-send" and not rules.URL_PATTERN.search(line):
                     note.append("보내는 주소가 변수라서 어디로 가는지 이 줄만으로는 알 수 없어요")
-            elif rule["id"] == "prompt-injection":
+            elif rule["id"] in ("prompt-injection", "instruction-override", "agent-auto-act"):
                 if kind not in ("ai", "doc"):
                     note.append("Claude에게 주는 설명서가 아닌 파일이에요")
                 if in_test:
@@ -563,11 +563,75 @@ def check_lines(rel, text, out, kind, in_test):
             out[-1]["note"] = (out[-1]["note"] + " · " if out[-1]["note"] else "") + \
                 f"이 파일에 같은 종류가 {shown - MAX_PER_RULE_PER_FILE}개 더 있어요"
 
+    if kind in ("ai", "doc"):
+        check_pii(rel, text, out, in_test)
+
     if kind in ("ai", "script", "config"):
         domains = sorted(set(m.group(1).lower() for m in rules.URL_PATTERN.finditer(text)))
         if domains:
             out.append(_from_setting("external-url", rel, None,
                                      value=", ".join(domains[:10]) + (" 외" if len(domains) > 10 else "")))
+
+
+def check_pii(rel, text, out, in_test):
+    """가까운 몇 줄 안에서 서로 다른 개인정보 항목을 여러 개 '묻거나 모으라'고 하면 알려 줘요 (파일마다 한 번)."""
+    low = text.lower()
+    if not any(w in low for w in ("연락처", "주소", "생년월일", "이메일", "phone", "address", "birth", "e-mail", "email")):
+        return
+    lines = text.split("\n")
+    n = len(lines)
+    for i in range(n):
+        window = "\n".join(lines[i: i + rules.PII_WINDOW])
+        items = [k for k, pat in rules.PII_ITEMS if pat.search(window)]
+        if len(items) < rules.PII_MIN_ITEMS:
+            continue
+        if not rules.PII_VERB.search(window) or rules.PII_NEGATION.search(window):
+            continue
+        # 창 안에서 처음으로 개인정보 항목이 나오는 줄을 알려 줘요
+        first = i
+        for j in range(i, min(n, i + rules.PII_WINDOW)):
+            if any(pat.search(lines[j]) for _, pat in rules.PII_ITEMS):
+                first = j
+                break
+        note = "시험·예시 폴더의 파일이에요" if in_test else ""
+        severity = rules.lower(rules.CAUTION) if in_test else rules.CAUTION
+        f = _from_setting("pii-request", rel, first + 1, severity=severity,
+                          value=", ".join(rules.PII_LABELS[k] for k in items), count=len(items))
+        f["snippet"] = _short(lines[first], 120)
+        f["note"] = note
+        f["lowered"] = 1 if in_test else 0
+        out.append(f)
+        return
+
+
+def check_pdf(full, rel, out, in_test):
+    """PDF: 움직이는 부분(자바스크립트 등)을 찾고, pypdf가 있으면 쪽마다 글자를 꺼내 다른 규칙으로 검사해요."""
+    try:
+        if os.path.getsize(full) > pdf.MAX_PDF_BYTES:
+            return False
+        with open(full, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return False
+    if not data.startswith(b"%PDF") and b"%PDF" not in data[:1024]:
+        return False
+    active = pdf.active_parts(data)
+    if active:
+        out.append(_from_setting("pdf-active", rel, None, value=", ".join(active)))
+    pages = pdf.page_texts(full)
+    if pages is None:
+        out.append(_from_setting("pdf-unread", rel, None, value="pypdf 없음"))
+        return True
+    if isinstance(pages, str):
+        out.append(_from_setting("pdf-unread", rel, None, value="읽기 실패: " + pages))
+        return True
+    if not any(p.strip() for p in pages):
+        out.append(_from_setting("pdf-unread", rel, None, value="글자가 없어요. 그림으로만 된 PDF일 수 있어요"))
+        return True
+    for no, page_text in enumerate(pages, 1):
+        if page_text.strip():
+            check_lines(f"{rel} (p.{no})", page_text, out, "doc", in_test)
+    return True
 
 
 # ---------- 전체 검사 ----------
@@ -609,6 +673,10 @@ def scan(root, quick=False):
             depth = len(_parts(pr)) if pr else 0
             if len(p) > depth + 1 and p[depth] == "bin":
                 bins.setdefault(pr, []).append(rel)
+        if rel.lower().endswith(".pdf"):
+            if check_pdf(full, rel, findings, in_test):
+                files += 1
+            continue
         text = read_text(full)
         if text is None:
             continue

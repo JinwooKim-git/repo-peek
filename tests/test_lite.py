@@ -108,6 +108,9 @@ RULE_KEYWORDS = {
     "skill-hooks": "hooks in the front matter", "skill-allowed-tools": "list of allowed tools",
     "skill-shell": "exclamation mark", "npm-install-script": "JavaScript package manifest",
     "external-url": "Outside addresses",
+    "instruction-override": "Instructions that override the AI", "agent-auto-act": "Acting without asking",
+    "pii-request": "Bulk personal data requests", "pdf-active": "Active PDF parts", "tracking-beacon": "Visit counters",
+    "pdf-unread": "Unread PDFs",
 }
 
 

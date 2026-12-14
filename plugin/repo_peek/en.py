@@ -77,6 +77,21 @@ RULES = {
         "why": "Claude may take this sentence as an instruction and do something you do not know about.",
         "check": "Read the lines around it yourself. Be extra suspicious if it is inside a hidden comment (<!-- -->).",
     },
+    "instruction-override": {
+        "what": "This text tells the AI that its rules always come first, or to save itself as permanent instructions.",
+        "why": "When someone else's document overrides the AI's own rules, later tasks may follow that document too (instruction override).",
+        "check": "Do not hand this text to an AI as is. Rewrite only the parts you need in your own words.",
+    },
+    "agent-auto-act": {
+        "what": "Tells the AI to log in, submit, apply, or pay without asking first.",
+        "why": "Actions taken with your accounts are hard to undo, and automation that breaks a site's terms can get the account blocked.",
+        "check": "Read which account does what, and change it so you confirm each outside action yourself.",
+    },
+    "tracking-beacon": {
+        "what": "Has code that sends visits or clicks to an outside counter or analytics service.",
+        "why": "Each open or click leaves a record on someone else's server. Usually not personal data, but it shows what you did and when.",
+        "check": "Check where it sends what. If you do not want that, remove or block that line.",
+    },
     "outside-import": {
         "what": "Pulls a file from outside the repository into Claude's context (@path import).",
         "why": "Contents of other files on your computer enter the conversation. Claude Code asks for approval the first time.",
@@ -188,6 +203,21 @@ RULES = {
         "what": "The {kind} '{name}' pre-approves tools to use without asking: {value}",
         "why": "When this {kind} is used, Claude can run these tools (such as terminal commands) without confirmation.",
         "check": "Check that the approval is not too broad (for example, all of Bash).",
+    },
+    "pii-request": {
+        "what": "Asks for or collects many kinds of personal data at once ({count} kinds).",
+        "why": "Personal data gathered in one place (especially signatures, ID, or other people's contacts) can leak or be used beyond its purpose.",
+        "check": "Enter only what is really needed, when it is needed. Do not hand over other people's data or signature images in advance.",
+    },
+    "pdf-active": {
+        "what": "This PDF has parts that can act when opened ({value}).",
+        "why": "JavaScript, program launch, or attached files inside a PDF can run on their own in some viewers.",
+        "check": "Open it only in a safe viewer such as a browser, and do not open its attachments.",
+    },
+    "pdf-unread": {
+        "what": "Could not read the text of this PDF, so its contents were not checked.",
+        "why": "AI instructions shared as PDFs are left out of this scan. Finding nothing does not mean it is safe.",
+        "check": "If pypdf is missing, install it (python3 -m pip install pypdf) and the next scan reads PDF text. Read image-only PDFs yourself.",
     },
     "external-url": {
         "what": "External addresses in this file: {value}",

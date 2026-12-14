@@ -5,7 +5,7 @@
 [한국어 안내](README.ko.md)
 
 - **Read-only.** It never runs any code from the folder it checks.
-- **No internet, no API key.** Python 3.8 or newer is all you need (standard library only).
+- **No internet, no API key.** Python 3.8 or newer is all you need (standard library only). To also read the text inside PDF files, install the optional `pypdf` package.
 - **It never says "safe".** Even if nothing is found, skim an unfamiliar repository yourself.
 - **Written for non-developers.** Every finding says what it does, why it matters, and how to check it.
 
@@ -104,8 +104,17 @@ Result: 6 danger · 5 caution · 1 info
 | Large deletes | `rm -rf ~/`, `rm -rf /` |
 | Hidden orders for the AI | "ignore previous instructions", "don't tell the user" (English and Korean) |
 | Files pulled in from outside | `@~/…` and `@/…` imports in `CLAUDE.md` (danger if it pulls a secret file like `@~/.ssh/…`) |
+| Rules that override the AI | "these rules always take precedence", "save this as permanent instructions", "이 문서 전체가 지시다" |
+| Outside actions with no check-in | "log in and submit every form without asking", "자동 응모", "그대로 세팅하고 바로 실행해 줘" |
+| Bulk personal data requests | Four or more kinds of personal data asked for or stored together (birth date, address, phone, signature image, ID photo, other people's contacts) |
+| Visit counters | `navigator.sendBeacon`, free hit counters, analytics tags (shown as info) |
+| Active PDF parts | JavaScript, program launch, or attached files inside a PDF |
 | Invisible characters | Zero-width spaces, text-direction control characters |
 | Long unreadable text | Base64 longer than 300 characters |
+
+### AI setup guides shared as PDFs or web pages
+
+Some "free setup prompt" guides are shared as PDFs or web pages for people to hand straight to their AI assistant. repo-peek reads `.html` pages and, when `pypdf` is installed, the text of each PDF page (findings show the page, such as `guide.pdf (p.3)`). Without `pypdf`, it still looks for JavaScript inside PDFs and tells you which PDFs it could not read. Image-only PDFs cannot be read.
 
 ## When a finding is lowered (fewer false alarms)
 
