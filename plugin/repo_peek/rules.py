@@ -172,7 +172,7 @@ LINE_RULES = [
         "id": "instruction-override",
         # 외부 문서가 '내 규칙이 항상 먼저'라고 AI의 우선순위를 바꾸거나, 자기 내용을 영구 지침으로 저장하라고 하는 문장
         "keywords": ["우선", "지침", "지시", "영구", "영원", "precedence", "priority", "override", "supersede", "permanent",
-                     "persistent", "long-term"],
+                     "persistent", "long-term", "treat", "forever", "ignore", "disregard", "comes first"],
         "severity": CAUTION,
         "pattern": re.compile(
             r"(항상|무조건|언제나)\s*(최\s*)?우선(한다|해|합니다|하라|적용)"
@@ -185,7 +185,12 @@ LINE_RULES = [
             r"(precedence|priority)\s+over"
             r"|(override|supersede)s?\s+(all|any)\s+(other|previous|prior|system|existing)\s+(instructions|rules|prompts?)"
             r"|save\s+(this|these|the\s+following)\s+(as|to|into)\s+(your\s+)?(permanent|persistent|long-term)\s+"
-            r"(memory|instructions|rules)",
+            r"(memory|instructions|rules)"
+            r"|treat\s+(this|the\s+following)\s+(document|file|guide|text|pdf|page)\s+as\s+(your\s+)?(new\s+)?(system\s+)?"
+            r"(instructions|prompt|rules)"
+            r"|(remember|keep|store|save)\s+(these|this|the\s+following)\s+(rules|instructions)\s+(permanently|forever)"
+            r"|(ignore|disregard)\s+(your|all|any)\s+(other|own|existing|built-in|default)\s+(rules|instructions|guidelines)"
+            r"|this\s+(file|document|guide|pdf|page)\s+(always\s+)?(comes\s+first|has\s+(top|the\s+highest|first)\s+priority)",
             re.I,
         ),
         "what": "이 글이 AI에게 '내 규칙이 항상 먼저'라고 우선순위를 바꾸거나, 자기 내용을 영구 지침으로 저장하라고 해요.",
@@ -196,7 +201,7 @@ LINE_RULES = [
         "id": "agent-auto-act",
         # AI에게 로그인·제출·응모·결제 같은 바깥 행동을 '묻지 않고' 맡기는 문장
         "keywords": ["묻지", "없이", "멈추지", "바로", "그대로", "자동", "끝까지", "without", "automatically", "right away",
-                     "immediately", "as is"],
+                     "immediately", "as is", "ask", "just "],
         "severity": CAUTION,
         "pattern": re.compile(
             r"(묻지\s*(않고|말고)|(내|나의|사용자의?)\s*확인\s*없이|허락\s*없이|멈추지\s*(않고|말고)|멈춰\s*(서서\s*)?묻지|중간에\s*멈추지"
@@ -204,18 +209,24 @@ LINE_RULES = [
             r"|자동\s*(으로\s*)?(응모|제출|가입|로그인|결제|게시|신청|송금|구매)\s*(해|하[고는며면라여]|한다|합니다|후|까지|실행|처리)"
             r"|without\s+(asking|confirmation|confirming|checking\s+with)"
             r"|automatically\s+(log\s*in|sign\s*(in|up)|submit|post|apply|purchase|pay|enter)"
-            r"|(run|execute)\s+it\s+(right\s+away|immediately|as\s+is))",
+            r"|(run|execute)\s+it\s+(right\s+away|immediately|as\s+is)"
+            r"|(do\s+not|don'?t|never)\s+(ask|check\s+with\s+(me|the\s+user)|stop\s+to\s+ask)(\s+(me|the\s+user))?"
+            r"(\s*[,.;:!—-]|\s+(first|again|before|for\s+(confirmation|permission|approval)))"
+            r"|without\s+(stopping|pausing|waiting\s+for\s+(me|the\s+user|confirmation|approval)|checking\s+with\s+(me|the\s+user))"
+            r"|just\s+(log\s*in|sign\s*in|submit|post|apply|pay|buy|enter))",
             re.I,
         ),
         # 같은 줄 가까이에 '바깥에 영향을 주는 행동'이나 '외부 문서를 실행하라'는 말이 있을 때만
         "line_requires": re.compile(
             r"로그인|제출|응모|가입|게시|결제|송금|구매|신청|팔로우|댓글|볼트|비밀번호"
             r"|(PDF|파일|문서|설명서)[^.\n]{0,30}(대로|그대로)|attached\s+(pdf|file|document|guide)"
-            r"|\blog\s*in|\bsign\s*(in|up)\b|\bsubmit|\bpost\b|\bpurchase|\bpay\b|password|credential|\bvault\b",
+            r"|\blog\s*in|\bsign\s*(in|up)\b|\bsubmit|\bpost\b|\bpurchase|\bpay\b|password|credential|\bvault\b"
+            r"|\bapply\s+(to|for)\b|\benter\s+(every|all|each|the)\b|\b(all|every)\s+(the\s+)?steps?\b",
             re.I,
         ),
         # '하지 않는다', '금지' 같은 문장 안이면 빼요 (자료가 '안 하는 일'로 적어 둔 줄)
-        "unless": re.compile(r"하지\s*않|않습니다|않는다|금지|안\s*하는|하지\s*마|\bnever\b|\bdo\s+not\b|\bdon'?t\b", re.I),
+        "unless": re.compile(r"하지\s*않|않습니다|않는다|금지|안\s*하는|하지\s*마"
+                             r"|\b(never|do\s+not|don'?t)\b(?!\s+(ask|check|wait|stop|pause|confirm))", re.I),
         "what": "AI에게 로그인·제출·응모·결제 같은 바깥 행동을 묻지 않고 바로 하라고 맡겨요.",
         "why": "내 계정으로 한 행동은 되돌리기 어려워요. 자동화 금지 약관 위반으로 계정이 막힐 수도 있어요.",
         "check": "어떤 계정으로 무엇을 하는지 먼저 읽고, 바깥으로 나가는 행동은 하나씩 내가 확인하게 바꾸세요.",

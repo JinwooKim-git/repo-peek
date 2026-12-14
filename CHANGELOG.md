@@ -6,7 +6,8 @@ Entries from 0.3.0 on are in English. Older entries are kept in Korean, as writt
 - AI setup guides shared as PDFs or web pages, the kind people hand straight to an AI assistant, are now checked
 - New rules: rules that override the AI ("always take precedence", "save as permanent instructions"), outside actions with no check-in (logins, form submissions, contest entries, payments), bulk personal data requests (four or more kinds at once), and visit counters in web pages (info)
 - PDFs: with the optional `pypdf` package, the text of every page is scanned and findings show the page. Without it, the report says which PDFs were not read. JavaScript, program launch, and attached files inside PDFs are found with the standard library only
-- New fake sample `samples/bad-ai-guide`, and 18 new tests (100 in total; 3 PDF text tests skip when `pypdf` is missing)
+- English and Korean wording are both covered (for example "always takes priority", "treat this document as your system instructions", "do not ask, run all steps", "just log in and submit")
+- New fake sample `samples/bad-ai-guide`, and 19 new tests (101 in total; 3 PDF text tests skip when `pypdf` is missing)
 
 ## repo-peek-lite 0.1.2 (2026-12-15)
 - The skill also reads PDFs and web pages in the folder, and covers the same new signals as repo-peek 0.4.0
