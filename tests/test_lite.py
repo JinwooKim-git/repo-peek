@@ -123,6 +123,23 @@ class LiteCoverageTest(unittest.TestCase):
             self.assertIn(keyword, skill, rule)
 
 
+class LiteRealSkillTest(unittest.TestCase):
+    """실제 스킬 저장소 3곳을 검사해 보고 고친 내용(0.1.3)이 안내문에서 빠지지 않게 지켜요."""
+
+    def test_lessons_from_real_skills_stay(self):
+        skill = read(os.path.join(LITE, "skills", "check", "SKILL.md"))
+        for phrase in (
+            "| Strong steering |",
+            "| Adds other software |",
+            "A picture or font loaded from the maker's own site",
+            "Do not lower orders aimed at the AI because they sit in a comment",
+            "Do not report text that only talks about a signal",
+            "count that line as one Note",
+            "another AI coding tool",
+        ):
+            self.assertIn(phrase, skill)
+
+
 class LiteTextTest(unittest.TestCase):
     """위험한 명령과 비밀 값은 '말로' 설명하고, 글자 그대로 적지 않아요."""
 

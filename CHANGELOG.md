@@ -2,6 +2,14 @@
 
 Entries from 0.3.0 on are in English. Older entries are kept in Korean, as written at the time.
 
+## repo-peek-lite 0.1.3 (2026-12-27)
+Changes from following the skill by hand on three real public repositories (obra/superpowers, kepano/obsidian-skills, anthropics/skills):
+- New signals: strong steering (text placed in every session that presses the AI to work one way) and adding other software
+- Visit counters now cover a picture or font loaded from the maker's own site, and ask what is sent and how to turn it off
+- Orders aimed at the AI are no longer lowered for sitting in a comment or a document
+- Text that only explains an attack, or that protects the user, is no longer a finding
+- Skills are summed up on one line instead of one Note each, hook scripts and skill scripts are read, and startup files for other AI coding tools are mentioned
+
 ## repo-peek 0.4.0 (2026-12-15)
 - AI setup guides shared as PDFs or web pages, the kind people hand straight to an AI assistant, are now checked
 - New rules: rules that override the AI ("always take precedence", "save as permanent instructions"), outside actions with no check-in (logins, form submissions, contest entries, payments), bulk personal data requests (four or more kinds at once), and visit counters in web pages (info)
